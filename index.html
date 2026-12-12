@@ -602,6 +602,19 @@ var CORE = (function () {
     return out;
   }
 
+  /* ---------- listing links ---------- */
+  var TRACK = /^(utm_|source$|sourcecontext$|type$|message_id$|pid$|px\d|ax\d|fbclid$|gclid$|mc_|ref$|referrer$|cid$|campaign)/i;
+  function cleanUrl(u) {
+    var s = String(u || '').trim().replace(/&amp;/g, '&');
+    var m = /^(https?:\/\/[^\s?#]+)(\?[^\s#]*)?/i.exec(s);
+    if (!m) return '';
+    var base = m[1], keep = [];
+    (m[2] || '').slice(1).split('&').forEach(function (kv) { if (!kv) return; var k = kv.split('=')[0]; if (!TRACK.test(decodeURIComponent(k))) keep.push(kv); });
+    var out = base + (keep.length ? '?' + keep.join('&') : '');
+    return out.length > 250 ? base.slice(0, 250) : out;
+  }
+  function bareUrl(t) { var s = String(t || '').trim(); return /^https?:\/\/\S+$/i.test(s) ? s : ''; }
+
   /* ---------- text builders ---------- */
   function carTitle(v) { v = v || {}; return [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim(); }
   function csvCell(v) { var s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
@@ -630,7 +643,7 @@ var CORE = (function () {
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
     firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach,
-    CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
+    cleanUrl: cleanUrl, bareUrl: bareUrl, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
 /* CORE-END */
@@ -738,7 +751,7 @@ function persistNow() {
   if (useIdb) DB.put('kv', 'doc', d).catch(function () { useIdb = false; if (!lsSet(LS_DOC, d)) toast('Could not save on this device: storage is full or blocked.'); });
   else if (!lsSet(LS_DOC, d)) toast('Could not save on this device: storage is full or blocked.');
 }
-function persist() { clearTimeout(persistT); persistT = setTimeout(persistNow, 150); }
+function persist() { if (persistT) return; persistT = 1; Promise.resolve().then(function () { persistT = null; persistNow(); }); }
 function loadDoc() {
   return DB.ok().then(function (ok) {
     useIdb = ok;
@@ -1003,7 +1016,8 @@ function tabListing(c) {
     '<label class="lbl" for="lUrl">Listing link (optional)</label><input type="url" id="lUrl" data-bind="listing.url" value="' + esc(L.url) + '" placeholder="https://...">' +
     '<label class="lbl" for="lText">Listing text</label><textarea id="lText" data-bind="listing.text" rows="7" placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here.">' + esc(L.text) + '</textarea>' +
     '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="extract"' + (busyX ? ' disabled' : '') + '>' + (busyX ? '<span class="spin"></span> Reading...' : ICON.spark + ' Extract details') + '</button><button class="btn" data-act="quickParse">Quick parse (no AI)</button></div>' +
-    '<p class="small muted">Most listing sites block apps from opening them, so paste the text. If you add the link, Claude may try to read it during research.</p></div>';
+    (L.readFailed ? '<div class="callout amber"><b>Could not read the listing page.</b> Most listing sites (CarGurus included) block automated readers. Open the listing, select all the text, copy it, paste it into Listing text above, and tap Extract details again.</div>' : '') +
+    '<p class="small muted">A link alone is tried first with Claude reading the page or searching for it, but pasting the text is the sure way.</p></div>';
   h += '<div class="card"><h2>Vehicle</h2><div class="grid3">' +
     fld('Year', 'listing.extracted.year', v.year, { low: low('year') }) + fld('Make', 'listing.extracted.make', v.make, { low: low('make') }) + fld('Model', 'listing.extracted.model', v.model, { low: low('model') }) +
     fld('Trim', 'listing.extracted.trim', v.trim, { low: low('trim') }) + fld('Miles', 'listing.extracted.miles', v.miles, { num: 1, low: low('miles') }) + fld('VIN', 'listing.extracted.vin', v.vin, { low: low('vin') }) +
@@ -1386,16 +1400,32 @@ function fail(e) { toast(errText(e), e && e.noKey ? 6000 : 5000); }
 /* ---------- extract ---------- */
 var EXTRACT_SCHEMA = '{"vehicle":{"year":number,"make":"","model":"","trim":"","miles":number,"vin":"","exteriorColor":"","drivetrain":"","engine":"","options":[""],"titleStatus":"clean|rebuilt|salvage|unknown","owners":number|null,"accidents":"none reported|text|unknown","serviceRecords":"","fieldConfidence":{"field":0.0}},"askingPrice":number|null,"sellerType":"dealer|private","sellerName":"","dealerZip":"5 digits or empty","redFlags":[""]}';
 async function runExtract(c) {
-  var L = c.listing, text = (L.text || '').trim();
+  var L = c.listing;
+  if (!L.url && C.bareUrl(L.text)) { L.url = C.bareUrl(L.text); L.text = ''; }
+  if (L.url) L.url = C.cleanUrl(L.url) || L.url;
+  var text = (L.text || '').trim();
   if (!text && !L.url) { toast('Paste the listing text first.'); return; }
-  var hints = C.preParse(text);
+  var hints = C.preParse(text), fromUrl = text.length < 200 && !!L.url;
   busy('extract' + c.uid, true);
   try {
-    var res = await askJson({ tier: 'sonnet', maxTokens: 6000,
-      system: 'You read used car listings and pull out structured facts. Only use what the listing says; leave a field empty when it is not stated. fieldConfidence gives 0 to 1 for fields you inferred. redFlags lists concerns a buyer should ask about (title brands, accident history, "as is", missing VIN, price far below market, dealer add-ons, high miles for the year, commercial use, flood region).',
-      content: 'Listing URL: ' + (L.url || 'none') + '\nRegex hints (use when the text agrees): ' + JSON.stringify(hints) + '\n\nListing text:\n' + text.slice(0, 20000) + jsonRule(EXTRACT_SCHEMA) });
-    applyExtract(c, C.normalizeExtract(res.obj, hints));
-    toast('Details extracted. Check the tinted fields.');
+    var o = { tier: 'sonnet', maxTokens: 6000,
+      system: 'You read used car listings and pull out structured facts. Only use what the listing says; leave a field empty when it is not stated. fieldConfidence gives 0 to 1 for fields you inferred. redFlags lists concerns a buyer should ask about (title brands, accident history, "as is", missing VIN, price far below market, dealer add-ons, high miles for the year, commercial use, flood region).' +
+        (fromUrl ? ' The buyer gave only a link. Fetch it with web_fetch. If the page cannot be read (blocked, empty, or needs JavaScript), use web_search for the listing (site name plus the listing ID from the link, or the VIN) and use only facts that clearly belong to this exact listing. Set found to false if you could not find this listing\'s details; never guess a car.' : ''),
+      content: 'Listing URL: ' + (L.url || 'none') + '\nRegex hints (use when the text agrees): ' + JSON.stringify(hints) + '\n\nListing text:\n' + (text ? text.slice(0, 20000) : '(none, use the link)') + jsonRule(EXTRACT_SCHEMA.replace('{"vehicle"', '{"found":true|false,"vehicle"')) };
+    if (fromUrl) {
+      o.analysis = true; o.maxTokens = 12000;
+      o.tools = [{ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 2, max_content_tokens: 8000 }, { type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
+    }
+    var res = await askJson(o), ex = C.normalizeExtract(res.obj, hints);
+    var got = !!(ex.vehicle.make || ex.vehicle.model) && res.obj.found !== false;
+    if (!got) {
+      L.readFailed = true; touchG(c, 'listing'); changed(true);
+      toast(fromUrl ? 'Could not read that listing page. Open it, select all the text, copy it, and paste it into Listing text.' : 'Could not find the car details in that text. Check the paste and try again.', 7000);
+      return;
+    }
+    L.readFailed = false;
+    applyExtract(c, ex);
+    toast(fromUrl ? 'Details read from the link. Check the tinted fields against the listing.' : 'Details extracted. Check the tinted fields.');
   } catch (e) { fail(e); }
   finally { busy('extract' + c.uid, false); }
 }
@@ -1670,15 +1700,17 @@ function startRecording(c) {
 function openAddCar() {
   var sh = openSheet('Add a car', '<label class="lbl" for="acUrl">Listing link (optional)</label><input type="url" id="acUrl" placeholder="https://...">' +
     '<label class="lbl" for="acText">Listing text</label><textarea id="acText" rows="9" autofocus placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here."></textarea>' +
-    '<p class="small muted">Tip: on a phone, open the listing, select all text on the page, copy, and paste here.</p>',
+    '<p class="small muted">A link alone often works, but CarGurus, Autotrader and most dealer sites block automated readers. Pasting the text is the sure way: open the listing, select all, copy, and paste it here.</p>',
     '<button class="btn primary" data-ai>' + ICON.spark + ' Save and extract</button><button class="btn" data-plain>Save without AI</button><button class="btn" data-close>Cancel</button>');
   function create(ai) {
     var c = newCar(); c.listing.url = $('#acUrl', sh.el).value.trim(); c.listing.text = $('#acText', sh.el).value;
+    if (!c.listing.url && C.bareUrl(c.listing.text)) { c.listing.url = C.bareUrl(c.listing.text); c.listing.text = ''; }
+    if (c.listing.url) c.listing.url = C.cleanUrl(c.listing.url) || c.listing.url;
     var p = C.preParse(c.listing.text);
     c.listing.extracted = { year: p.year, miles: p.miles, vin: p.vin, make: '', model: '', trim: '' };
     c.listing.askingPrice = p.price; c.listing.dealerZip = p.zip; c.autoTitle = true;
     var first = (c.listing.text.split(/\n/).filter(function (l) { return l.trim(); })[0] || '').replace(/\$[\d,]+.*$/, '').trim().slice(0, 60);
-    if (first) c.title = first; else if (p.year) c.title = p.year + ' car';
+    if (first && !C.bareUrl(first)) c.title = first; else if (p.year) c.title = p.year + ' car';
     S.doc.cars[c.uid] = c; zipTax(c); sh.close(); changed(true);
     go(c.uid, 'listing');
     if (ai && (c.listing.text.trim() || c.listing.url)) runExtract(c);

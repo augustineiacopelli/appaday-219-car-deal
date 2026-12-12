@@ -179,6 +179,14 @@ t('preParse skips monthly payment and bad VIN', function () {
 });
 t('preParse zip code label', function () { assert.strictEqual(C.preParse('Zip code: 67037', 2026).zip, '67037'); });
 
+t('cleanUrl strips tracking and stays under 250', function () {
+  var u = 'https://www.cargurus.com/details/466449833?utm_content=nlViewDetails&amp;utm_listing_index=2&amp;source=email&amp;type=USED_LISTINGS_NEWSLETTER&amp;utm_term=12%2F11%2F26&amp;px8324=p83&amp;ax8324=1&amp;message_id=b06898dfe40149df831860645472ad16&amp;pid=view_vdp_listing_btn';
+  assert.strictEqual(C.cleanUrl(u), 'https://www.cargurus.com/details/466449833');
+  assert.strictEqual(C.cleanUrl('https://dealer.com/vdp?id=123&utm_source=x'), 'https://dealer.com/vdp?id=123');
+  assert(C.cleanUrl('https://x.com/?' + 'a=' + 'b'.repeat(400)).length <= 250);
+  assert.strictEqual(C.bareUrl('  https://x.com/a  '), 'https://x.com/a'); assert.strictEqual(C.bareUrl('see https://x.com'), '');
+});
+
 /* ---------- builders ---------- */
 t('taxForZip', function () { assert.strictEqual(C.taxForZip('67207').rate, 7.5); assert.strictEqual(C.taxForZip('67219').rate, 8.5); assert.strictEqual(C.taxForZip('64101'), null); });
 t('money and csv', function () { assert.strictEqual(C.money(25950.93, true), '$25,950.93'); assert.strictEqual(C.money(-1500), '-$1,500'); assert.strictEqual(C.csv([['a,b', 'c"d']]), '"a,b","c""d"\r\n'); });
