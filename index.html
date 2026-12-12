@@ -655,7 +655,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-12.3';
+var APP_VERSION = '2026-12-12.4';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -848,7 +848,7 @@ function openSheet(title, body, foot, o) {
     '<button class="icon-btn" data-close aria-label="Close">&times;</button></div><div class="sb">' + body + '</div>' + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>';
   document.body.appendChild(ov);
   var api = { el: ov, onclose: null,
-    close: function () { detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); if (api.onclose) api.onclose(); } };
+    close: function () { detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); if (api.onclose) api.onclose(); if (!sheets.length && typeof render === 'function') render(); } };
   ov.addEventListener('click', function (e) {
     if (e.target === ov && !o.sticky) api.close();
     if (e.target.closest('[data-close]')) api.close();
@@ -2168,7 +2168,7 @@ var Sync = window.Sync = (function () {
         var remote = j.data && j.data.cars ? j.data : null;
         var before = C.stable(C.stripLocal(S.doc)), merged = C.merge(S.doc, remote), mergedStr = C.stable(C.stripLocal(merged));
         S.doc = merged; persistNow();
-        if (mergedStr !== before) { if (S.carUid && !S.doc.cars[S.carUid]) go(null); else if (!sheets.length) render(); }
+        if (mergedStr !== before) { if (S.carUid && !S.doc.cars[S.carUid]) go(null); else render(); }
         if (remote && C.stable(C.stripLocal(remote)) === mergedStr) { S.meta.lastRev = j.rev; S.meta.dirty = false; break; }
         var res = await getJson(S.set.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: APP, pass: S.set.syncPass, baseRev: j.rev, data: C.stripLocal(merged) }) });
         if (res.ok) { S.meta.lastRev = res.rev; S.meta.dirty = false; break; }
