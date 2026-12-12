@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://augustineiacopelli.github.io/appaday/icons/219.png">
+<meta name="apple-mobile-web-app-title" content="Car Deal">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="https://augustineiacopelli.github.io/appaday/manifests/219.webmanifest">
+<script src="https://augustineiacopelli.github.io/appaday/save.js" defer></script>
+<script src="https://augustineiacopelli.github.io/appaday/models.js"></script>
+<script src="https://augustineiacopelli.github.io/appaday/keys.js" data-app="219" data-accent="#289664" defer></script>
+<title>Car Deal | AppADay 219</title>
+<meta name="description" content="Paste a car listing and get the out the door price to negotiate: AI market research with comps, Kansas tax and fee math, lot photos, inspection findings and dealer talks that adjust the number, plus a negotiation coach, compare and financing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#fff; --ink:#1e2a35; --muted:#5b6977; --line:#dbe1e7; --soft:#eef1f4;
+  --accent:#289664; --accent-ink:#1d7a50; --accent-soft:#e2f3ea;
+  --amber:#a86a00; --amber-soft:#fff3d6; --red:#c0392b; --red-soft:#fdeceb;
+  --radius:14px; --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45;font-size:16px}
+a{color:var(--accent-ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:1.15rem} h3{font-size:1rem}
+.num,.money,table{font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:30;background:#1e2a35;color:#fff;padding:calc(.4rem + env(safe-area-inset-top)) .75rem .4rem;display:flex;align-items:center;gap:.5rem}
+header.top .back{color:#cfe9db;text-decoration:none;font-size:.85rem;white-space:nowrap}
+header.top h1{flex:1;white-space:nowrap;overflow:hidden;font-size:1.1rem;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:.4rem;min-width:0}
+header.top h1 svg{width:22px;height:22px;color:#7fd3a8;flex:0 0 22px}
+.icon-btn{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;border-radius:10px;display:inline-grid;place-items:center;padding:0 .4rem}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.icon-btn.with-label{display:inline-flex;gap:.3rem;font-size:.85rem;font-weight:600}
+@media(max-width:430px){.icon-btn.with-label span{display:none} header.top .back{font-size:0} header.top .back::before{content:'\2190';font-size:1.1rem}}
+.syncdot{width:14px;height:14px;border-radius:50%;background:#8796a5;display:inline-block}
+.syncdot.ok{background:#3ccf86} .syncdot.pending{background:#f0b429} .syncdot.err{background:#ff6b5b} .syncdot.busy{background:#f0b429;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.syncdot.busy{animation:none}}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:.8rem .75rem 2rem}
+footer.bot{padding:1rem .75rem calc(1rem + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);background:var(--surface)}
+footer.bot p{margin:.25rem auto;max-width:720px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem;margin-bottom:.8rem}
+.card h2{margin-bottom:.5rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grow{flex:1}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.45rem .85rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.danger{color:var(--red);border-color:#f0c4be}
+.btn.small{min-height:36px;padding:.25rem .6rem;font-size:.88rem}
+.btn.big{min-height:56px;font-size:1.05rem;padding:.6rem 1.2rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.lbl{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin:.55rem 0 .2rem}
+input[type=text],input[type=url],input[type=number],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem;background:#fff}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.icon-btn:focus-visible{outline:3px solid rgba(40,150,100,.35);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .6rem}
+@media(max-width:520px){.grid3{grid-template-columns:1fr 1fr}}
+.muted{color:var(--muted)} .small{font-size:.85rem} .tiny{font-size:.75rem}
+.pill{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.1rem .55rem;font-size:.75rem;font-weight:700;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.green{background:var(--accent-soft);color:var(--accent-ink)} .pill.amber{background:var(--amber-soft);color:var(--amber)} .pill.red{background:var(--red-soft);color:var(--red)} .pill.dark{background:#1e2a35;color:#fff}
+.est{background:var(--amber-soft)!important}
+.lowconf{background:#fff8e6!important;border-color:#f3d48b!important}
+.empty{padding:1.2rem;text-align:center;color:var(--muted)}
+/* garage */
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.75rem}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem;display:flex;gap:.7rem;text-align:left;width:100%;cursor:pointer;color:inherit}
+.ccard:hover{border-color:var(--accent)}
+.ccard .th{width:72px;height:72px;border-radius:10px;background:var(--soft) center/cover no-repeat;flex:0 0 72px;display:grid;place-items:center;color:#9aa7b3}
+.ccard .th svg{width:32px;height:32px}
+.ccard .info{flex:1;min-width:0}
+.ccard .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .nums{display:flex;gap:.8rem;margin-top:.3rem;font-size:.85rem}
+.ccard .nums b{display:block;font-size:1.02rem}
+.tgt{color:var(--accent-ink)} .walk{color:var(--red)} .open{color:var(--ink)}
+.hero{background:linear-gradient(135deg,#1e2a35,#2c4152);color:#fff;border-radius:var(--radius);padding:1.1rem;margin-bottom:.8rem}
+.hero p{margin:.3rem 0 .8rem;color:#d6e0e8}
+/* car */
+.carhead{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap}
+@media(max-width:520px){.carhead h2{flex:1 1 70%}.carhead .btn,.carhead select{margin-left:auto}}
+label.row{flex-wrap:nowrap;align-items:flex-start}
+input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;accent-color:var(--accent);margin:0}
+.carhead h2{flex:1;font-size:1.2rem;min-width:0;overflow-wrap:anywhere}
+.band{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem;margin-bottom:.6rem;box-shadow:0 4px 14px rgba(30,42,53,.06)}
+.band .three{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.band .k{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.band .v{font-size:1.35rem;font-weight:800;line-height:1.1}
+@media(max-width:400px){.band .v{font-size:1.1rem}}
+.band .s{font-size:.78rem;color:var(--muted)}
+.band .meta{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.35rem;font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;margin-bottom:.7rem;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:44px;border:0;background:transparent;padding:.4rem .75rem;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem}
+.tabs button[aria-selected=true]{color:var(--accent-ink);border-bottom-color:var(--accent)}
+.badge{background:var(--amber);color:#fff;border-radius:999px;font-size:.7rem;padding:0 .4rem;min-width:1.2rem;text-align:center}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem}
+table.t th,table.t td{padding:.4rem .35rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
+table.t tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.scrollx{overflow-x:auto}
+/* ledger */
+.li{display:grid;grid-template-columns:1fr auto;gap:.3rem .6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .lab{font-weight:600}
+.li .ctl{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.li .ctl input{width:110px;min-height:36px}
+.li.rejected{opacity:.55}
+.li.rejected .lab{text-decoration:line-through}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:36px;border:0;background:#fff;padding:.2rem .6rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button.rej[aria-pressed=true]{background:#7d8a96}
+.amt.neg{color:var(--red)} .amt.pos{color:var(--accent-ink)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.5rem}
+.photos figure{margin:0;position:relative}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft);display:block;cursor:pointer}
+.photos figcaption{font-size:.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photos .sel{position:absolute;top:4px;left:4px;width:28px;height:28px}
+.chk{display:flex;align-items:center;gap:.5rem;min-height:44px;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .grow{min-width:0}
+.coach h3{margin:.8rem 0 .3rem;font-size:.9rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.coach ul{margin:.2rem 0;padding-left:1.2rem}
+.coach li{margin:.15rem 0}
+.script{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.5rem .7rem;border-radius:8px;margin:.3rem 0}
+.callout{border-radius:10px;padding:.6rem .75rem;margin:.5rem 0;font-size:.9rem}
+.callout.amber{background:var(--amber-soft);color:#6b4500}
+.callout.red{background:var(--red-soft);color:#7a2219}
+.callout.green{background:var(--accent-soft);color:#14573a}
+.diff{color:var(--red);font-weight:700}
+.rec{display:flex;align-items:center;gap:.6rem}
+.recdot{width:14px;height:14px;border-radius:50%;background:var(--red);animation:pulse 1s infinite}
+.fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem}
+.fin .col{border:1px solid var(--line);border-radius:12px;padding:.6rem;background:#fff}
+@media(max-width:720px){.fin{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.3rem}.fin .col{flex:0 0 min(72vw,230px);scroll-snap-align:start}.fin .lbl{margin-top:.35rem}}
+.fin .col.best{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.fin .out{margin-top:.5rem;font-size:.9rem}
+.fin .out div{display:flex;justify-content:space-between;gap:.4rem;padding:.12rem 0}
+.best-cell{background:var(--accent-soft);font-weight:700}
+/* sheets */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(20,26,31,.5);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.overlay{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:0 1rem calc(1rem + env(safe-area-inset-bottom))}
+.sheet.wide{max-width:1000px}
+@media(min-width:720px){.sheet{border-radius:18px}}
+.sheet .sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:.5rem;padding:.7rem 0 .5rem;z-index:2;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.sheet .sh h2{flex:1;font-size:1.15rem}
+.sheet .foot{position:sticky;bottom:calc(-1rem - env(safe-area-inset-bottom));background:var(--bg);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:.8rem}
+.sec{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.8rem}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+#toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:90;max-width:92vw;font-size:.92rem;display:none}
+#toast.on{display:block}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#scan{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}
+#scan video{flex:1;min-height:0;width:100%;object-fit:cover;background:#111}
+#scan .scanbar{padding:.7rem;padding-bottom:calc(.7rem + env(safe-area-inset-bottom));background:#111;display:flex;flex-direction:column;gap:.5rem}
+#scan .frame{position:absolute;left:15%;right:15%;top:25%;aspect-ratio:1;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+#scan .scanhead{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(.5rem + env(safe-area-inset-top)) .7rem .5rem;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#scan .btn{color:var(--ink)}
+.hide{display:none!important}
+@media print{header.top,footer.bot,.tabs,.btn,.band{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="https://augustineiacopelli.github.io/appaday/">&larr; AppADay</a>
+  <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg><span>Car Deal</span></h1>
+  <button class="icon-btn" id="syncBtn" aria-label="Sync status" title="Sync status"><span class="syncdot" id="syncDot"></span></button>
+  <button class="icon-btn with-label" id="cmpBtn" aria-label="Compare cars" title="Compare cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg><span>Compare</span></button>
+  <button class="icon-btn" id="gearBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<main id="view" aria-live="polite"></main>
+<footer class="bot">
+  <p><a href="https://augustineiacopelli.github.io/appaday/">AppADay</a> &middot; App 219 &middot; Car Deal</p>
+  <p>Estimates for negotiation, not an appraisal or tax advice. Confirm every tax and fee on the written buyer's order before you sign.</p>
+</footer>
+<div id="toast" role="status"></div>
+<script>
+/* CORE-START */
+var CORE = (function () {
+  'use strict';
+
+  /* ---------- money ---------- */
+  function n(v) { var x = +v; return isFinite(x) ? x : 0; }
+  function round2(x) { return Math.round(+(n(x) * 100).toFixed(6)) / 100; }
+  function round50(x) { return Math.round(n(x) / 50) * 50; }
+  function money(x, cents) {
+    if (x == null || x === '' || !isFinite(+x)) return '--';
+    var v = cents ? round2(x) : Math.round(+x), neg = v < 0; v = Math.abs(v);
+    var s = cents ? v.toFixed(2) : String(Math.round(v)), parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-$' : '$') + parts.join('.');
+  }
+  function num(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).trim().toLowerCase().replace(/[$,\s]/g, '');
+    var k = /^(-?\d+(?:\.\d+)?)k$/.exec(s);
+    if (k) return +k[1] * 1000;
+    var m = /-?\d+(?:\.\d+)?/.exec(s);
+    return m ? +m[0] : null;
+  }
+
+  /* ---------- Kansas / Wichita defaults (verified 2026-12-12, KS-1526 and Sedgwick County tag office) ---------- */
+  var WICHITA = { zip: '67202', docFee: 499, taxRate: 7.5, taxRateSource: 'Wichita combined rate: state 6.5 + Sedgwick County 1.0 (KS-1526)', titleFee: 10.5, modernizationFee: 4, facilityFee: 5, registrationFee: 45, propertyTax: null };
+  var ZIP_TAX = { '67219': { rate: 8.5, source: 'ZIP 67219 (Park City area) carries a city tax: 8.5 percent' } };
+  function taxForZip(zip) {
+    zip = String(zip || '').trim();
+    if (!/^\d{5}$/.test(zip)) return null;
+    if (ZIP_TAX[zip]) return { rate: ZIP_TAX[zip].rate, source: ZIP_TAX[zip].source, confidence: 'Medium' };
+    if (/^672/.test(zip)) return { rate: WICHITA.taxRate, source: WICHITA.taxRateSource, confidence: 'High' };
+    return null;
+  }
+  function defaultOtd(price) {
+    return { price: price == null ? null : price, docFee: WICHITA.docFee, addOns: [], serviceContract: 0, gap: 0, dealerDiscount: 0, mfrRebate: 0,
+      tradeAllowance: 0, tradePayoff: 0, taxRate: WICHITA.taxRate, taxRateSource: WICHITA.taxRateSource, titleFee: WICHITA.titleFee,
+      modernizationFee: WICHITA.modernizationFee, facilityFee: WICHITA.facilityFee, registrationFee: WICHITA.registrationFee,
+      propertyTax: null, otherFees: [], includeTagOffice: true, privateSale: false, updatedAt: 0 };
+  }
+
+  /* ---------- out the door ---------- */
+  // Non-price parts of the deal, shared by otd() and maxPriceForOtd().
+  function parts(i) {
+    var priv = !!i.privateSale, doc = priv ? 0 : n(i.docFee), trade = priv ? 0 : n(i.tradeAllowance);
+    var addT = 0, addN = 0, othT = 0, othN = 0;
+    (i.addOns || []).forEach(function (a) { if (a && a.wanted !== false) { if (a.taxable !== false) addT += n(a.amount); else addN += n(a.amount); } });
+    (i.otherFees || []).forEach(function (a) { if (a) { if (a.taxable) othT += n(a.amount); else othN += n(a.amount); } });
+    var sc = n(i.serviceContract), disc = n(i.dealerDiscount);
+    var taxBase = doc + addT + sc + othT - disc - trade; // taxable amount less the price
+    var pre = doc + addT + addN + sc + n(i.gap) + othT + othN - disc; // dealer total before tax and rebate, less price
+    var tag = n(i.titleFee) + n(i.modernizationFee) + n(i.facilityFee) + n(i.registrationFee) + (i.propertyTax == null || i.propertyTax === '' ? 0 : n(i.propertyTax));
+    return { doc: doc, trade: trade, addT: addT, addN: addN, othT: othT, othN: othN, sc: sc, disc: disc, taxBase: taxBase, pre: pre, tag: tag, rate: n(i.taxRate) / 100 };
+  }
+  function otd(i) {
+    i = i || {};
+    var p = parts(i), price = n(i.price);
+    var taxable = round2(Math.max(0, price + p.taxBase));
+    var tax = round2(taxable * p.rate);
+    var dealerTotal = round2(price + p.pre + tax - n(i.mfrRebate));
+    var tagOfficeTotal = round2(p.tag);
+    var inc = i.includeTagOffice !== false;
+    var total = round2(dealerTotal + (inc ? tagOfficeTotal : 0));
+    var lines = [{ key: 'price', label: 'Vehicle price', amount: price, taxable: true }];
+    if (!i.privateSale) lines.push({ key: 'docFee', label: 'Doc fee', amount: p.doc, taxable: true });
+    (i.addOns || []).forEach(function (a) { if (a && a.wanted !== false) lines.push({ key: 'addOn', label: a.label || 'Add-on', amount: n(a.amount), taxable: a.taxable !== false }); });
+    if (p.sc) lines.push({ key: 'serviceContract', label: 'Service contract', amount: p.sc, taxable: true });
+    if (n(i.gap)) lines.push({ key: 'gap', label: 'GAP (not taxed)', amount: n(i.gap), taxable: false });
+    (i.otherFees || []).forEach(function (a) { if (a) lines.push({ key: 'other', label: a.label || 'Other fee', amount: n(a.amount), taxable: !!a.taxable }); });
+    if (p.disc) lines.push({ key: 'dealerDiscount', label: 'Dealer discount', amount: -p.disc, taxable: true });
+    if (p.trade) lines.push({ key: 'tradeAllowance', label: 'Trade-in credit (tax only)', amount: 0, taxable: true, note: -p.trade });
+    lines.push({ key: 'tax', label: 'Sales tax ' + n(i.taxRate) + '%', amount: tax, taxable: false });
+    if (n(i.mfrRebate)) lines.push({ key: 'mfrRebate', label: 'Manufacturer rebate (after tax)', amount: -n(i.mfrRebate), taxable: false });
+    var missing = [];
+    if (i.propertyTax == null || i.propertyTax === '') missing.push('propertyTax');
+    if (i.price == null || i.price === '') missing.push('price');
+    return { lines: lines, taxable: taxable, tax: tax, dealerTotal: dealerTotal, tagOfficeTotal: tagOfficeTotal, otd: total,
+      dueAfterTrade: round2(total - p.trade + (i.privateSale ? 0 : n(i.tradePayoff))), missing: missing };
+  }
+  // Highest vehicle price whose OTD is at or below target.
+  function maxPriceForOtd(target, i) {
+    i = i || {};
+    var p = parts(i), C = p.pre - n(i.mfrRebate) + (i.includeTagOffice !== false ? p.tag : 0), t = n(target), price;
+    var untaxed = t - C;
+    if (untaxed + p.taxBase <= 0) price = untaxed;
+    else price = (t - C - p.rate * p.taxBase) / (1 + p.rate);
+    price = Math.floor(price * 100) / 100;
+    var copy = shallow(i);
+    for (var k = 0; k < 4; k++) { copy.price = price; if (otd(copy).otd <= t + 1e-9) break; price = round2(price - 0.01); }
+    return Math.max(0, price);
+  }
+  function shallow(o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }
+
+  /* ---------- pricing ---------- */
+  function chosen(it) {
+    if (it.chosen != null && it.chosen !== '' && isFinite(+it.chosen)) return +it.chosen;
+    return round2((n(it.costLow) + n(it.costHigh)) / 2);
+  }
+  function ledgerTotals(ledger) {
+    var d = 0, a = 0, pending = 0, safety = 0, list = [];
+    Object.keys(ledger || {}).forEach(function (k) {
+      var it = ledger[k]; if (!it || it.deletedAt) return;
+      if (it.status === 'pending') pending++;
+      if (it.status !== 'accepted') return;
+      var c = chosen(it); list.push(it);
+      if (it.safety) safety++;
+      if (+it.sign > 0) a += c; else d += c;
+    });
+    return { deductions: round2(d), additions: round2(a), net: round2(d - a), pending: pending, safety: safety, accepted: list.length };
+  }
+  function fair(market) {
+    market = market || {};
+    var man = market.manual || {}, out = {}, src = {};
+    ['fairLow', 'fairMid', 'fairHigh'].forEach(function (f) {
+      var mv = man[f];
+      if (mv != null && mv !== '' && isFinite(+mv)) { out[f] = +mv; src[f] = 'manual'; }
+      else if (market[f] != null && market[f] !== '' && isFinite(+market[f])) { out[f] = +market[f]; src[f] = 'ai'; }
+      else out[f] = null;
+    });
+    if (out.fairMid == null && out.fairLow != null && out.fairHigh != null) { out.fairMid = (out.fairLow + out.fairHigh) / 2; src.fairMid = src.fairLow; }
+    if (out.fairLow == null && out.fairMid != null) { out.fairLow = out.fairMid; src.fairLow = src.fairMid; }
+    if (out.fairHigh == null && out.fairMid != null) { out.fairHigh = out.fairMid; src.fairHigh = src.fairMid; }
+    out.src = src;
+    return out;
+  }
+  function pricing(market, ledger) {
+    var f = fair(market), t = ledgerTotals(ledger), N = t.net;
+    var res = { fairLow: f.fairLow, fairMid: f.fairMid, fairHigh: f.fairHigh, src: f.src, deductions: t.deductions, additions: t.additions, net: N,
+      pending: t.pending, safety: t.safety, confidence: (market && market.confidence) || null, opening: null, target: null, walkAway: null };
+    if (f.fairLow == null || f.fairMid == null) return res;
+    if (f.src.fairLow === 'manual' || f.src.fairMid === 'manual') res.confidence = res.confidence ? res.confidence : 'Manual';
+    res.opening = round50(Math.max(0, f.fairLow - N));
+    res.target = round50(Math.max(0, (f.fairLow + f.fairMid) / 2 - N));
+    res.walkAway = Math.max(res.target, round50(Math.max(0, f.fairMid - N)));
+    return res;
+  }
+  function numbers(car) {
+    var pr = pricing(car.market, car.ledger), base = car.otd || defaultOtd(null), out = { pr: pr };
+    ['opening', 'target', 'walkAway'].forEach(function (k) {
+      if (pr[k] == null) { out[k] = null; return; }
+      var c = shallow(base); c.price = pr[k];
+      out[k] = { price: pr[k], otd: otd(c).otd };
+    });
+    return out;
+  }
+  function clampCounter(v, lo, hi) {
+    v = num(v); if (v == null) return { value: null, clamped: false };
+    if (lo != null && v < lo) return { value: lo, clamped: true };
+    if (hi != null && v > hi) return { value: hi, clamped: true };
+    return { value: v, clamped: false };
+  }
+
+  /* ---------- loans ---------- */
+  function loan(principal, apr, months) {
+    var P = Math.max(0, n(principal)), m = Math.max(0, Math.round(n(months))), r = n(apr) / 1200, pay;
+    if (!m || !P) return { payment: 0, totalInterest: 0, totalCost: round2(P) };
+    pay = r ? P * r / (1 - Math.pow(1 + r, -m)) : P / m;
+    pay = round2(pay);
+    var total = round2(pay * m);
+    return { payment: pay, totalInterest: round2(total - P), totalCost: total };
+  }
+  function compareLoans(o, loans) {
+    var due = n(o && o.dueAfterTrade), rows = (loans || []).map(function (L) {
+      var down = n(L.down), fees = n(L.fees), extra = n(L.financedAddOns), term = Math.round(n(L.termMonths));
+      var fin = term > 0 ? round2(Math.max(0, due - down) + fees + extra) : 0;
+      var l = loan(fin, L.apr, term);
+      var totalPaid = term > 0 ? round2(Math.min(down, due) + l.totalCost) : round2(due + fees + extra);
+      return { uid: L.uid, lender: L.lender || 'Option', apr: n(L.apr), termMonths: term, down: down, fees: fees, amountFinanced: fin, payment: l.payment,
+        totalInterest: term > 0 ? l.totalInterest : 0, totalPaid: totalPaid, overCash: round2(totalPaid - due), cheapest: false, lowestPayment: false };
+    });
+    if (rows.length) {
+      var minT = Math.min.apply(null, rows.map(function (r) { return r.totalPaid; }));
+      rows.forEach(function (r) { if (r.totalPaid === minT) r.cheapest = true; });
+      var fin = rows.filter(function (r) { return r.termMonths > 0; });
+      if (fin.length) { var minP = Math.min.apply(null, fin.map(function (r) { return r.payment; })); fin.forEach(function (r) { if (r.payment === minP) r.lowestPayment = true; }); }
+    }
+    return rows;
+  }
+  function tradeEquity(allowance, payoff) { return round2(n(allowance) - n(payoff)); }
+
+  /* ---------- merge ---------- */
+  var LOCAL_KEYS = ['blobKey', 'audioKey'];
+  var GROUPS = ['listing', 'market', 'otd', 'ppi'];
+  var MAPS = ['ledger', 'quotes', 'photos', 'notes', 'talks'];
+  var TOMB_DAYS = 90;
+  function emptyDoc() { return { schema: 1, cars: {}, profile: { zip: '', prequal: null, defaults: null, updatedAt: 0 }, tombs: {} }; }
+  function ts(r) { return r ? (+r.updatedAt || 0) : 0; }
+  function stable(o) {
+    if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+    if (o && typeof o === 'object') return '{' + Object.keys(o).sort().filter(function (k) { return o[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + stable(o[k]); }).join(',') + '}';
+    return JSON.stringify(o);
+  }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function pick(a, b) { // a local, b remote
+    if (!a) return b; if (!b) return a;
+    var ta = ts(a), tb = ts(b);
+    if (ta !== tb) return ta > tb ? a : b;
+    var da = !!a.deletedAt, db = !!b.deletedAt;
+    if (da !== db) return da ? a : b;
+    return stable(a) >= stable(b) ? a : b;
+  }
+  function keepLocal(win, local) {
+    if (!win || !local || win === local) return win;
+    var w = clone(win);
+    LOCAL_KEYS.forEach(function (k) { if (local[k] && !w[k]) w[k] = local[k]; });
+    return w;
+  }
+  function carLatest(c) {
+    var t = +c.metaAt || 0;
+    GROUPS.forEach(function (g) { if (c[g]) t = Math.max(t, ts(c[g])); });
+    MAPS.forEach(function (m) { var o = c[m] || {}; Object.keys(o).forEach(function (k) { t = Math.max(t, ts(o[k])); }); });
+    return t;
+  }
+  function mergeCar(a, b) {
+    if (!a) return clone(b); if (!b) return clone(a);
+    var ma = +a.metaAt || 0, mb = +b.metaAt || 0;
+    var base = clone(mb > ma ? b : a), other = mb > ma ? a : b;
+    if (ma === mb && stable(topOf(b)) > stable(topOf(a))) { base = clone(b); other = a; }
+    GROUPS.forEach(function (g) {
+      var w = pick(a[g], b[g]);
+      if (w) base[g] = clone(w); else delete base[g];
+    });
+    MAPS.forEach(function (m) {
+      var la = a[m] || {}, lb = b[m] || {}, out = {};
+      Object.keys(la).concat(Object.keys(lb)).forEach(function (k) {
+        if (out[k]) return;
+        out[k] = clone(keepLocal(pick(la[k], lb[k]), la[k]));
+      });
+      base[m] = out;
+    });
+    void other;
+    base.updatedAt = carLatest(base);
+    return base;
+  }
+  function topOf(c) { var o = {}; Object.keys(c).forEach(function (k) { if (GROUPS.indexOf(k) < 0 && MAPS.indexOf(k) < 0) o[k] = c[k]; }); return o; }
+  function merge(local, remote, now) {
+    now = now || Date.now();
+    var L = local || emptyDoc(), R = remote || emptyDoc(), out = emptyDoc();
+    var tombs = {};
+    [L.tombs || {}, R.tombs || {}].forEach(function (t) { Object.keys(t).forEach(function (k) { tombs[k] = Math.max(tombs[k] || 0, +t[k] || 0); }); });
+    var lc = L.cars || {}, rc = R.cars || {};
+    Object.keys(lc).concat(Object.keys(rc)).forEach(function (k) {
+      if (out.cars[k]) return;
+      var c = mergeCar(lc[k], rc[k]);
+      if (tombs[k] && tombs[k] >= carLatest(c)) return;
+      if (tombs[k]) delete tombs[k];
+      out.cars[k] = c;
+    });
+    Object.keys(tombs).forEach(function (k) { if (now - tombs[k] > TOMB_DAYS * 864e5) delete tombs[k]; });
+    out.tombs = tombs;
+    var pl = L.profile || null, prr = R.profile || null;
+    out.profile = clone(ts(prr) > ts(pl) ? prr : (pl || prr)) || emptyDoc().profile;
+    return out;
+  }
+  function stripLocal(doc) {
+    var d = clone(doc);
+    Object.keys(d.cars || {}).forEach(function (k) {
+      var c = d.cars[k];
+      ['photos', 'talks'].forEach(function (m) { Object.keys(c[m] || {}).forEach(function (u) { LOCAL_KEYS.forEach(function (lk) { delete c[m][u][lk]; }); }); });
+    });
+    return d;
+  }
+
+  /* ---------- AI response normalizers ---------- */
+  function firstJson(text) {
+    var t = String(text || '').replace(/```(?:json)?/gi, '');
+    for (var s = t.indexOf('{'); s >= 0; s = t.indexOf('{', s + 1)) {
+      var depth = 0, inStr = false, esc = false;
+      for (var i = s; i < t.length; i++) {
+        var ch = t[i];
+        if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+        if (ch === '"') inStr = true; else if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { try { var o = JSON.parse(t.slice(s, i + 1)); if (o && typeof o === 'object') return o; } catch (e) { /* next */ } break; } }
+      }
+    }
+    return null;
+  }
+  function str(v, max) { return v == null ? '' : String(v).trim().slice(0, max || 400); }
+  function arrStr(a, max) { return (Array.isArray(a) ? a : a ? [a] : []).map(function (x) { return typeof x === 'string' ? x : x && (x.text || x.point || x.item || x.label) ? (x.text || x.point || x.item || x.label) : JSON.stringify(x); }).map(function (x) { return str(x, max || 300); }).filter(Boolean); }
+  function conf01(v) { var x = num(v); if (x == null) return null; if (x > 1) x = x / 100; return Math.max(0, Math.min(1, x)); }
+  function confLabel(v) {
+    var s = String(v || '').toLowerCase();
+    if (/high/.test(s)) return 'High'; if (/med/.test(s)) return 'Medium'; return 'Low';
+  }
+  function zip5(v) { var m = /\b(\d{5})\b/.exec(String(v || '')); return m ? m[1] : ''; }
+  var VFIELDS = ['year', 'make', 'model', 'trim', 'miles', 'vin', 'exteriorColor', 'drivetrain', 'engine', 'titleStatus', 'owners', 'accidents', 'serviceRecords'];
+  function normalizeExtract(o, hints) {
+    o = o || {}; hints = hints || {};
+    var src = o.vehicle && typeof o.vehicle === 'object' ? o.vehicle : o, v = {};
+    VFIELDS.forEach(function (f) { var x = src[f]; v[f] = x == null ? '' : x; });
+    v.year = num(v.year) || hints.year || null;
+    v.miles = num(v.miles); if (v.miles == null) v.miles = hints.miles || null;
+    v.vin = str(v.vin).toUpperCase(); if (!validVin(v.vin)) v.vin = hints.vin || '';
+    ['make', 'model', 'trim', 'exteriorColor', 'drivetrain', 'engine', 'titleStatus', 'serviceRecords', 'accidents'].forEach(function (f) { v[f] = str(v[f], 120); });
+    v.owners = num(v.owners);
+    v.options = arrStr(src.options || o.options, 80).slice(0, 30);
+    v.fieldConfidence = {};
+    var fc = src.fieldConfidence || o.fieldConfidence || {};
+    Object.keys(fc).forEach(function (k) { var c = conf01(fc[k]); if (c != null) v.fieldConfidence[k] = c; });
+    var asking = num(o.askingPrice != null ? o.askingPrice : src.askingPrice); if (asking == null) asking = hints.price || null;
+    var st = String(o.sellerType || '').toLowerCase();
+    return { vehicle: v, askingPrice: asking, sellerType: /priv|owner|individual/.test(st) ? 'private' : 'dealer', sellerName: str(o.sellerName, 120),
+      dealerZip: zip5(o.dealerZip) || hints.zip || '', redFlags: arrStr(o.redFlags || src.redFlags, 200).slice(0, 15) };
+  }
+  function normItemCost(x) {
+    var lo = num(x.costLow), hi = num(x.costHigh);
+    if (lo == null && hi == null) { var c = num(x.cost != null ? x.cost : x.amount); lo = hi = c; }
+    if (lo == null) lo = hi; if (hi == null) hi = lo;
+    lo = Math.abs(lo || 0); hi = Math.abs(hi || 0);
+    if (lo > hi) { var t = lo; lo = hi; hi = t; }
+    return { costLow: lo, costHigh: hi };
+  }
+  function normalizeMarket(o) {
+    o = o || {};
+    var vals = ['fairLow', 'fairMid', 'fairHigh'].map(function (f) { return num(o[f]); });
+    var have = vals.filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+    var low = null, mid = null, high = null;
+    if (have.length === 3) { low = have[0]; mid = have[1]; high = have[2]; }
+    else if (have.length === 2) { low = have[0]; high = have[1]; mid = (low + high) / 2; }
+    else if (have.length === 1) { low = mid = high = have[0]; }
+    var comps = (Array.isArray(o.comps) ? o.comps : []).map(function (c) {
+      c = c || {};
+      return { title: str(c.title, 160), price: num(c.price), miles: num(c.miles), distance: num(c.distance), url: /^https?:\/\//.test(str(c.url)) ? str(c.url, 500) : '', source: str(c.source, 60) };
+    }).filter(function (c) { return c.title || c.price != null; }).slice(0, 15);
+    function book(b) { b = b || {}; return { tradeIn: num(b.tradeIn), privateParty: num(b.privateParty), dealerRetail: num(b.dealerRetail), where: str(b.where || b.source, 200) }; }
+    var adj = (Array.isArray(o.adjustments) ? o.adjustments : []).map(function (a) {
+      a = a || {}; var c = normItemCost(a), sign = num(a.sign);
+      if (sign == null) { var raw = num(a.amount != null ? a.amount : a.costLow); sign = raw != null && raw > 0 && !/deduct|minus|less/i.test(a.label || '') ? 1 : -1; }
+      return { label: str(a.label, 140) || 'Adjustment', category: str(a.category, 40) || 'Market', sign: sign > 0 ? 1 : -1, costLow: c.costLow, costHigh: c.costHigh, evidence: str(a.evidence || a.note, 240) };
+    }).filter(function (a) { return a.costHigh > 0; }).slice(0, 10);
+    var sources = (Array.isArray(o.sources) ? o.sources : []).map(function (s) { return typeof s === 'string' ? { title: s, url: /^https?:/.test(s) ? s : '' } : { title: str(s && s.title, 160), url: str(s && s.url, 500) }; }).filter(function (s) { return s.url; });
+    return { fairLow: low, fairMid: mid, fairHigh: high, confidence: confLabel(o.confidence), confidenceWhy: str(o.confidenceWhy || o.confidenceReason, 300),
+      comps: comps, kbb: book(o.kbb), edmunds: book(o.edmunds), notes: str(o.notes, 1200), sources: sources, adjustments: adj };
+  }
+  var CATS = ['Safety', 'Mechanical', 'Maintenance due', 'Cosmetic', 'Tires and brakes', 'Info'];
+  function category(v) {
+    var s = String(v || '').toLowerCase();
+    if (/safe/.test(s)) return 'Safety';
+    if (/tire|brake|rotor|pad/.test(s)) return 'Tires and brakes';
+    if (/maint|service|fluid|due/.test(s)) return 'Maintenance due';
+    if (/cosmet|paint|body|dent|scratch|interior|trim/.test(s)) return 'Cosmetic';
+    if (/info|note|fyi/.test(s)) return 'Info';
+    return 'Mechanical';
+  }
+  function normalizeFindings(o) {
+    o = o || {};
+    var list = (Array.isArray(o.findings) ? o.findings : Array.isArray(o) ? o : []).map(function (f) {
+      f = f || {}; var cat = category(f.category), c = normItemCost(f);
+      if (cat === 'Info') c = { costLow: 0, costHigh: 0 };
+      return { label: str(f.label || f.item || f.finding, 160) || 'Finding', category: cat, urgency: str(f.urgency, 40), severity: str(f.severity, 40),
+        costLow: c.costLow, costHigh: c.costHigh, safety: cat === 'Safety', confidence: conf01(f.confidence), note: str(f.note || f.evidence, 300),
+        photo: num(f.photo) };
+    }).filter(function (f) { return f.label; }).slice(0, 40);
+    var checks = (Array.isArray(o.checks) ? o.checks : []).map(function (c) {
+      c = c || {}; var s = String(c.status || '').toLowerCase();
+      return { item: str(c.item, 120), status: /ok|good|pass/.test(s) ? 'ok' : /concern|bad|fail|issue/.test(s) ? 'concern' : 'unknown', note: str(c.note, 200) };
+    }).filter(function (c) { return c.item; });
+    return { findings: list, checks: checks, summary: str(o.summary, 800), dealBreakers: arrStr(o.dealBreakers, 200) };
+  }
+  function normalizeFees(o) {
+    o = o || {};
+    var r = num(o.taxRate); if (r != null && r < 1) r = round2(r * 100 * 1000) / 1000;
+    if (r != null) r = Math.round(r * 1000) / 1000;
+    var comps = (Array.isArray(o.components) ? o.components : []).map(function (c) { c = c || {}; var x = num(c.rate); if (x != null && x < 1 && x > 0) x = x * 100; return { name: str(c.name || c.label, 80), rate: x }; }).filter(function (c) { return c.name; });
+    var sources = (Array.isArray(o.sources) ? o.sources : []).map(function (s) { return typeof s === 'string' ? { title: s, url: s } : { title: str(s && s.title, 160), url: str(s && s.url, 500) }; }).filter(function (s) { return /^https?:/.test(s.url); });
+    return { taxRate: r, components: comps, docFeeTypical: num(o.docFeeTypical), titleFee: num(o.titleFee), registrationFee: num(o.registrationFee), otherFees: num(o.otherFees),
+      tradeCredit: str(o.tradeCredit, 300), docFeeTaxable: str(o.docFeeTaxable, 300), notes: str(o.notes, 600), sources: sources, confidence: confLabel(o.confidence) };
+  }
+  function normalizeCoach(o) {
+    o = o || {};
+    var nm = o.nextMove || {};
+    var q = o.dealerQuote && typeof o.dealerQuote === 'object' ? o.dealerQuote : null, quote = null;
+    if (q) {
+      var lines = {}, src = q.lines || q;
+      ['price', 'docFee', 'serviceContract', 'gap', 'dealerDiscount', 'mfrRebate', 'tradeAllowance', 'taxRate', 'titleFee', 'registrationFee'].forEach(function (k) { var x = num(src[k]); if (x != null) lines[k] = x; });
+      var addOns = (Array.isArray(src.addOns) ? src.addOns : []).map(function (a) { return { label: str(a && a.label, 80) || 'Add-on', amount: num(a && a.amount) || 0 }; }).filter(function (a) { return a.amount; });
+      if (addOns.length) lines.addOns = addOns;
+      var qo = num(q.quotedOtd);
+      if (Object.keys(lines).length || qo != null) quote = { lines: lines, quotedOtd: qo, notes: str(q.notes, 300) };
+    }
+    return {
+      summary: str(o.summary, 800),
+      timeline: (Array.isArray(o.timeline) ? o.timeline : []).map(function (t) { t = t || {}; return { when: str(t.when || t.time || t.order, 30), speaker: str(t.speaker, 40), point: str(t.point || t.text, 300) }; }).filter(function (t) { return t.point; }),
+      quotes: (Array.isArray(o.quotes) ? o.quotes : []).map(function (t) { t = t || {}; return { what: str(t.what, 120), amount: num(t.amount), otdOrPrice: /otd|out/i.test(t.otdOrPrice || '') ? 'OTD' : /pay|month/i.test(t.otdOrPrice || '') ? 'Payment' : 'Price', said: str(t.said, 240) }; }).filter(function (t) { return t.what || t.amount != null; }),
+      fees: arrStr(o.fees || o.feesMentioned), addOns: arrStr(o.addOns || o.addOnsPushed), promises: arrStr(o.promises || o.promisesMade),
+      tactics: arrStr(o.tactics || o.pressureTactics), leverage: arrStr(o.leverage || o.leveragePoints),
+      nextMove: { counterOtd: num(nm.counterOtd), script: arrStr(nm.script || nm.scriptLines), questions: arrStr(nm.questions), walkWhen: str(nm.walkWhen || nm.whenToWalk, 400) },
+      dealerQuote: quote
+    };
+  }
+
+  /* ---------- listing pre-parse ---------- */
+  function validVin(v) { return /^[A-HJ-NPR-Z0-9]{17}$/.test(v || '') && /\d/.test(v) && /[A-Z]/.test(v); }
+  function preParse(text, nowYear) {
+    var t = String(text || ''), out = { price: null, miles: null, vin: '', zip: '', year: null };
+    var maxY = (nowYear || new Date().getFullYear()) + 1;
+    var re = /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,6})(?:\.\d{2})?(?!\s*(?:\/\s*mo|per\s*mo|a\s*month|mo\b|\/month|k\b))/gi, m;
+    while ((m = re.exec(t))) { var p = +m[1].replace(/,/g, ''); if (p >= 1000 && p <= 400000) { out.price = p; break; } }
+    m = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s?k|\d{3,6})\s*(?:mi\b|miles|mileage)/i.exec(t) || /(?:mileage|odometer|miles)\s*[:\-]?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s?k|\d{3,6})/i.exec(t);
+    if (m) { var mi = num(m[1].replace(/\s/g, '')); if (mi != null && mi < 1000000) out.miles = Math.round(mi); }
+    var vre = /\b([A-HJ-NPR-Z0-9]{17})\b/gi;
+    while ((m = vre.exec(t))) { var v = m[1].toUpperCase(); if (validVin(v)) { out.vin = v; break; } }
+    m = /\b(?:[A-Z]{2}|Kansas|Missouri|Oklahoma|Nebraska|Colorado|Texas)\s*,?\s+(\d{5})(?:-\d{4})?\b/.exec(t) || /zip(?:\s*code)?\s*[:#]?\s*(\d{5})\b/i.exec(t);
+    if (m) out.zip = m[1];
+    var yre = /\b(19\d{2}|20\d{2})\b/g;
+    while ((m = yre.exec(t))) { var y = +m[1]; if (y >= 1990 && y <= maxY) { out.year = y; break; } }
+    return out;
+  }
+
+  /* ---------- text builders ---------- */
+  function carTitle(v) { v = v || {}; return [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim(); }
+  function csvCell(v) { var s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function csv(rows) { return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  function shareText(car) {
+    var nb = numbers(car), v = (car.listing && car.listing.extracted) || {}, L = [];
+    L.push(car.title || carTitle(v) || 'Car');
+    if (car.listing && car.listing.askingPrice) L.push('Asking: ' + money(car.listing.askingPrice));
+    if (v.miles) L.push('Miles: ' + String(v.miles).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+    if (nb.pr.fairLow != null) L.push('Fair range: ' + money(nb.pr.fairLow) + ' to ' + money(nb.pr.fairHigh) + ' (' + (nb.pr.confidence || 'Low') + ' confidence)');
+    if (nb.pr.net) L.push('Adjustments: ' + (nb.pr.net > 0 ? '-' : '+') + money(Math.abs(nb.pr.net)));
+    ['opening', 'target', 'walkAway'].forEach(function (k) { if (nb[k]) L.push({ opening: 'Opening', target: 'Target', walkAway: 'Walk-away' }[k] + ': ' + money(nb[k].otd) + ' out the door (' + money(nb[k].price) + ' vehicle)'); });
+    if (car.listing && car.listing.url) L.push(car.listing.url);
+    L.push('Estimates for negotiation, not an appraisal.');
+    return L.join('\n');
+  }
+  function otdRequest(car) {
+    var v = (car.listing && car.listing.extracted) || {}, t = car.title || carTitle(v) || 'the vehicle';
+    return 'Hello, I am interested in the ' + t + (v.vin ? ' (VIN ' + v.vin + ')' : '') + '. Please send a written out the door buyer\'s order that lists the vehicle price, doc fee, every dealer add-on, sales tax, title and registration, and any other fees, so I can compare the total. I have my own financing arranged. Thank you.';
+  }
+
+  return {
+    n: n, num: num, round2: round2, round50: round50, money: money,
+    WICHITA: WICHITA, taxForZip: taxForZip, defaultOtd: defaultOtd,
+    otd: otd, maxPriceForOtd: maxPriceForOtd, chosen: chosen, ledgerTotals: ledgerTotals, fair: fair, pricing: pricing, numbers: numbers, clampCounter: clampCounter,
+    loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
+    emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
+    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach,
+    CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
+  };
+})();
+/* CORE-END */
+</script>
+<script>
+(function () {
+'use strict';
+var C = CORE;
+var APP = '219';
+var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
+
+/* ---------- utils ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function now() { return Date.now(); }
+function uid() { return now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function detach(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+function fmtDate(ms) { if (!ms) return ''; var d = new Date(ms); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function money(x, c) { return C.money(x, c); }
+function errText(e) { return (e && e.message) || String(e); }
+function numOrNull(v) { return C.num(v); }
+function commas(x) { return x == null || x === '' ? '' : String(Math.round(+x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+var toastT;
+function toast(msg, ms) {
+  var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 3200);
+}
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type || 'text/plain' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); detach(a); }, 1000);
+}
+function copyText(t, ok) {
+  var done = function () { toast(ok || 'Copied'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(); });
+  else fallback();
+  function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed. Select and copy by hand.'); } detach(ta); }
+}
+function opts(list, val) {
+  return list.map(function (o) { var v = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l; return '<option value="' + esc(v) + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('');
+}
+var ICON = {
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+};
+
+/* ---------- state ---------- */
+var S = {
+  doc: C.emptyDoc(),
+  set: lsGet(LS_SET, {}),
+  meta: lsGet(LS_META, {}),
+  carUid: null, tab: 'overview', sort: 'updated', filter: 'active', busy: {}, lotSel: {}
+};
+var SET_DEFAULTS = { syncUrl: '', syncPass: '', tier: 'sonnet', maxSearches: 6, maxFetches: 4, consentSeen: false };
+for (var k in SET_DEFAULTS) if (S.set[k] === undefined) S.set[k] = SET_DEFAULTS[k];
+function saveSet() { lsSet(LS_SET, S.set); }
+function saveMeta() { lsSet(LS_META, S.meta); }
+
+/* ---------- IndexedDB ---------- */
+var DB = (function () {
+  var dbp = null;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      try {
+        if (!window.indexedDB) return rej(new Error('no indexedDB'));
+        var r = indexedDB.open('appaday-219-car-deal', 1);
+        r.onupgradeneeded = function () { var d = r.result; ['kv', 'photos', 'audio'].forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error); };
+      } catch (e) { rej(e); }
+    });
+    dbp.catch(function () {});
+    return dbp;
+  }
+  function tx(store, mode, fn) {
+    return open().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(store, mode), out = fn(t.objectStore(store));
+        t.oncomplete = function () { res(out && 'result' in out ? out.result : undefined); };
+        t.onerror = function () { rej(t.error); };
+        t.onabort = function () { rej(t.error); };
+      });
+    });
+  }
+  return {
+    ok: function () { return open().then(function () { return true; }, function () { return false; }); },
+    put: function (store, key, val) { return tx(store, 'readwrite', function (s) { return s.put(val, key); }); },
+    get: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }).catch(function () { return undefined; }); },
+    del: function (store, key) { return tx(store, 'readwrite', function (s) { return s['delete'](key); }).catch(function () {}); },
+    keys: function (store) { return tx(store, 'readonly', function (s) { return s.getAllKeys(); }).catch(function () { return []; }); },
+    clear: function (store) { return tx(store, 'readwrite', function (s) { return s.clear(); }).catch(function () {}); }
+  };
+})();
+var useIdb = true, persistT = null;
+function persistNow() {
+  var d = S.doc;
+  if (useIdb) DB.put('kv', 'doc', d).catch(function () { useIdb = false; if (!lsSet(LS_DOC, d)) toast('Could not save on this device: storage is full or blocked.'); });
+  else if (!lsSet(LS_DOC, d)) toast('Could not save on this device: storage is full or blocked.');
+}
+function persist() { clearTimeout(persistT); persistT = setTimeout(persistNow, 150); }
+function loadDoc() {
+  return DB.ok().then(function (ok) {
+    useIdb = ok;
+    if (!ok) return lsGet(LS_DOC, null);
+    return DB.get('kv', 'doc').then(function (d) { return d || lsGet(LS_DOC, null); });
+  }).then(function (d) {
+    if (d && d.cars) S.doc = d;
+    if (!S.doc.profile) S.doc.profile = C.emptyDoc().profile;
+    if (!S.doc.tombs) S.doc.tombs = {};
+  });
+}
+function changed(noRender) { persist(); if (window.Sync) Sync.dirty(); if (!noRender) render(); }
+
+/* ---------- model helpers ---------- */
+function cars() { return Object.keys(S.doc.cars).map(function (k) { return S.doc.cars[k]; }); }
+function car() { return S.carUid ? S.doc.cars[S.carUid] : null; }
+function live(map) { return Object.keys(map || {}).map(function (k) { return map[k]; }).filter(function (x) { return x && !x.deletedAt; }); }
+function touchCar(c) { c.metaAt = now(); c.updatedAt = c.metaAt; }
+function touchG(c, g) { c[g].updatedAt = now(); c.updatedAt = c[g].updatedAt; }
+function touchItem(c, it) { it.updatedAt = now(); c.updatedAt = it.updatedAt; }
+function profileDefaults() {
+  var p = S.doc.profile || {}, d = (p.defaults && typeof p.defaults === 'object') ? p.defaults : {};
+  var o = C.defaultOtd(null);
+  ['docFee', 'taxRate', 'taxRateSource', 'titleFee', 'modernizationFee', 'facilityFee', 'registrationFee'].forEach(function (f) { if (d[f] != null && d[f] !== '') o[f] = d[f]; });
+  return o;
+}
+function newCar() {
+  var t = now(), o = profileDefaults(); o.updatedAt = t;
+  return { uid: uid(), title: 'New car', status: 'considering', stage: 'listing', checks: {}, createdAt: t, metaAt: t, updatedAt: t,
+    listing: { url: '', text: '', extracted: null, askingPrice: null, sellerType: 'dealer', sellerName: '', dealerZip: '', buyerZip: (S.doc.profile && S.doc.profile.zip) || '', updatedAt: t },
+    market: { fairLow: null, fairMid: null, fairHigh: null, confidence: null, confidenceWhy: '', comps: [], kbb: {}, edmunds: {}, notes: '', sources: [], researchedAt: 0, model: '', manual: { fairLow: null, fairMid: null, fairHigh: null }, updatedAt: t },
+    otd: o, ppi: { shop: '', date: '', rawText: '', summary: '', dealBreakers: [], analyzedAt: 0, updatedAt: t },
+    ledger: {}, quotes: {}, photos: {}, notes: {}, talks: {} };
+}
+var STATUSES = [{ v: 'considering', l: 'Considering' }, { v: 'visited', l: 'Visited' }, { v: 'inspected', l: 'Inspected' }, { v: 'offer', l: 'Offer made' }, { v: 'bought', l: 'Bought' }, { v: 'passed', l: 'Passed' }];
+function statusLabel(s) { var f = STATUSES.filter(function (x) { return x.v === s; })[0]; return f ? f.l : s; }
+var STAGES = { listing: 'Listing', lot: 'Lot visit', inspection: 'Inspection' };
+function nums(c) { return C.numbers(c); }
+function confPill(cf) {
+  if (!cf) return '<span class="pill">No range yet</span>';
+  return '<span class="pill ' + (cf === 'High' ? 'green' : cf === 'Medium' ? '' : cf === 'Manual' ? 'dark' : 'amber') + '">' + (cf === 'Manual' ? 'Your values' : esc(cf) + ' confidence') + '</span>';
+}
+
+/* ---------- images ---------- */
+function loadImage(src) {
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    img.onload = function () { res(img); };
+    img.onerror = function () { rej(new Error('Could not read that image.')); };
+    img.src = typeof src === 'string' ? src : URL.createObjectURL(src);
+  });
+}
+function canvasBlob(cv, q) { return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/jpeg', q); }); }
+function drawScaled(img, maxSide) {
+  var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  var sc = Math.min(1, maxSide / Math.max(W, H)), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(W * sc)); cv.height = Math.max(1, Math.round(H * sc));
+  var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv;
+}
+function makeThumb(img) {
+  var sizes = [160, 128, 100], url = '';
+  for (var s = 0; s < sizes.length; s++) {
+    var cv = drawScaled(img, sizes[s]);
+    for (var q = 0.7; q >= 0.2; q -= 0.1) { url = cv.toDataURL('image/jpeg', q); if (url.length * 0.75 < 6000) return url; }
+  }
+  return url;
+}
+function fileToPhoto(file) {
+  return loadImage(file).then(function (img) {
+    var cv = drawScaled(img, 1568), thumb = makeThumb(img);
+    try { URL.revokeObjectURL(img.src); } catch (e) { /* ignore */ }
+    return canvasBlob(cv, 0.8).then(function (b) { return { blob: b, thumb: thumb }; });
+  });
+}
+function blobToB64(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = function () { rej(new Error('Could not read the file.')); }; r.readAsDataURL(b); }); }
+var urlCache = {};
+function blobUrl(store, key) {
+  if (urlCache[key]) return Promise.resolve(urlCache[key]);
+  return DB.get(store, key).then(function (b) { if (!b) return null; urlCache[key] = URL.createObjectURL(b); return urlCache[key]; });
+}
+
+/* ---------- sheets ---------- */
+var sheets = [];
+function openSheet(title, body, foot, o) {
+  o = o || {};
+  var ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = '<div class="sheet' + (o.wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2>' +
+    '<button class="icon-btn" data-close aria-label="Close">&times;</button></div><div class="sb">' + body + '</div>' + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>';
+  document.body.appendChild(ov);
+  var api = { el: ov, onclose: null,
+    close: function () { detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); if (api.onclose) api.onclose(); } };
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov && !o.sticky) api.close();
+    if (e.target.closest('[data-close]')) api.close();
+  });
+  sheets.push(api);
+  setTimeout(function () { var f = ov.querySelector('[autofocus]'); if (f) f.focus(); }, 30);
+  return api;
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheets.length && !$('#scan')) sheets[sheets.length - 1].close(); });
+function askConfirm(msg, ok, danger) {
+  return new Promise(function (res) {
+    var done = false;
+    var sh = openSheet('Please confirm', '<p>' + esc(msg) + '</p>', '<button class="btn ' + (danger ? 'danger' : 'primary') + '" data-yes>' + esc(ok || 'OK') + '</button><button class="btn" data-close>Cancel</button>');
+    sh.onclose = function () { if (!done) res(false); };
+    sh.el.querySelector('[data-yes]').onclick = function () { done = true; sh.close(); res(true); };
+  });
+}
+
+/* ---------- routing ---------- */
+function go(uidv, tab) {
+  var h = uidv ? '#car/' + uidv + '/' + (tab || 'overview') : '#';
+  if (location.hash !== h) location.hash = h; else route();
+}
+function route() {
+  var m = /^#car\/([^/]+)(?:\/(\w+))?/.exec(location.hash || '');
+  if (m && S.doc.cars[m[1]]) { var changedCar = S.carUid !== m[1]; S.carUid = m[1]; S.tab = m[2] || 'overview'; if (changedCar) S.lotSel = {}; }
+  else S.carUid = null;
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- render ---------- */
+function render() {
+  var ae = document.activeElement, bindKey = ae && ae.getAttribute && (ae.getAttribute('data-bind') ? 'data-bind="' + ae.getAttribute('data-bind') + '"' : ae.id ? 'id="' + ae.id + '"' : '');
+  var v = $('#view');
+  v.innerHTML = car() ? renderCar() : renderGarage();
+  hydrate(v);
+  if (bindKey) { var el = v.querySelector('[' + bindKey + ']'); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
+}
+function hydrate(root) {
+  $$('img[data-blob]', root).forEach(function (img) {
+    blobUrl('photos', img.getAttribute('data-blob')).then(function (u) { if (u) img.src = u; });
+  });
+}
+
+/* ---------- garage ---------- */
+function carThumb(c) {
+  var ph = live(c.photos).sort(function (a, b) { return (a.takenAt || 0) - (b.takenAt || 0); })[0];
+  return ph && ph.thumb ? ph.thumb : '';
+}
+function renderGarage() {
+  var list = cars(), h = '';
+  if (!list.length) {
+    h += '<div class="hero"><h2 style="font-size:1.4rem">Know your out the door number before you walk in.</h2>' +
+      '<p>Paste a car listing. Claude pulls out the details and researches comparable listings near your ZIP, then the app turns the fair range into an opening offer, a target and a walk-away price, all in out the door dollars with Kansas tax and fees. Lot photos, the inspection report and what the dealer says keep tightening the number.</p>' +
+      '<button class="btn primary big" data-act="addCar">' + ICON.car + ' Paste a listing</button></div>' +
+      '<div class="card"><h2>How it works</h2><ol class="small" style="margin:0;padding-left:1.2rem"><li><b>Listing:</b> paste the ad, extract details, research the market.</li><li><b>Lot visit:</b> snap photos, jot notes, run the lot checklist.</li><li><b>Inspection:</b> paste or upload the pre-purchase inspection; repairs come off the price.</li><li><b>Talks:</b> record or paste the conversation; the coach organizes it and suggests your next counter.</li><li><b>OTD sheet:</b> every tax and fee, line by line, against the dealer\'s buyer\'s order.</li></ol>' +
+      '<p class="small muted">Claude features use your Anthropic key from Settings. Without a key you can still enter values by hand and use the out the door math, compare and financing.</p></div>';
+    return h;
+  }
+  var f = S.filter, shown = list.filter(function (c) { return f === 'all' || (f === 'active' ? c.status !== 'passed' && c.status !== 'bought' : c.status === f); });
+  var rows = shown.map(function (c) { return { c: c, n: nums(c) }; });
+  rows.sort(function (a, b) {
+    if (S.sort === 'target') return (a.n.target ? a.n.target.otd : 1e12) - (b.n.target ? b.n.target.otd : 1e12);
+    return (b.c.updatedAt || 0) - (a.c.updatedAt || 0);
+  });
+  h += '<div class="row between" style="margin-bottom:.7rem"><button class="btn primary" data-act="addCar">' + ICON.car + ' Paste a listing</button>' +
+    '<div class="row"><label class="small muted" for="gSort">Sort</label><select id="gSort" style="width:auto">' + opts([{ v: 'updated', l: 'Recently updated' }, { v: 'target', l: 'Lowest Target OTD' }], S.sort) + '</select>' +
+    '<label class="small muted" for="gFilter">Show</label><select id="gFilter" style="width:auto">' + opts([{ v: 'active', l: 'Still shopping' }, { v: 'all', l: 'All cars' }].concat(STATUSES), f) + '</select></div></div>';
+  if (!rows.length) h += '<div class="empty">No cars match this filter.</div>';
+  h += '<div class="garage">' + rows.map(function (r) {
+    var c = r.c, n = r.n, th = carThumb(c);
+    return '<button class="ccard" data-act="openCar" data-uid="' + c.uid + '"><span class="th"' + (th ? ' style="background-image:url(' + th + ')"' : '') + '>' + (th ? '' : ICON.car) + '</span><span class="info">' +
+      '<span class="t">' + esc(c.title) + '</span>' +
+      '<span class="row" style="gap:.3rem;margin-top:.15rem"><span class="pill">' + esc(STAGES[c.stage] || 'Listing') + '</span><span class="pill' + (c.status === 'bought' ? ' green' : c.status === 'passed' ? '' : ' dark') + '">' + esc(statusLabel(c.status)) + '</span>' + (n.pr.confidence ? confPill(n.pr.confidence) : '') + (n.pr.pending ? '<span class="pill amber">' + n.pr.pending + ' to review</span>' : '') + '</span>' +
+      '<span class="nums"><span><span class="muted">Asking</span><b>' + money(c.listing && c.listing.askingPrice) + '</b></span>' +
+      '<span class="tgt"><span class="muted">Target OTD</span><b>' + (n.target ? money(n.target.otd) : '--') + '</b></span>' +
+      '<span class="walk"><span class="muted">Walk-away</span><b>' + (n.walkAway ? money(n.walkAway.otd) : '--') + '</b></span></span></span></button>';
+  }).join('') + '</div>';
+  return h;
+}
+
+/* ---------- car detail ---------- */
+var TABS = [{ k: 'overview', l: 'Overview' }, { k: 'listing', l: 'Listing' }, { k: 'lot', l: 'Lot' }, { k: 'inspection', l: 'Inspection' }, { k: 'talks', l: 'Talks' }, { k: 'otd', l: 'OTD sheet' }];
+function band(c, n) {
+  function cell(k, label, cls) {
+    var x = n[k];
+    return '<div><div class="k">' + label + '</div><div class="v ' + cls + '">' + (x ? money(x.otd) : '--') + '</div><div class="s">' + (x ? money(x.price) + ' vehicle' : 'needs a fair range') + '</div></div>';
+  }
+  var comps = (c.market && c.market.comps || []).length;
+  return '<div class="band" id="band"><div class="three">' + cell('opening', 'Opening', 'open') + cell('target', 'Target', 'tgt') + cell('walkAway', 'Walk-away', 'walk') + '</div>' +
+    '<div class="meta">' + confPill(n.pr.confidence) + '<span>Out the door. Based on ' + plural(comps, 'comp') + ', ' + money(n.pr.deductions) + ' in deductions' + (n.pr.additions ? ', ' + money(n.pr.additions) + ' in additions' : '') + '.</span>' +
+    (n.pr.safety ? '<span class="pill red">' + plural(n.pr.safety, 'safety item') + '</span>' : '') +
+    ((c.otd && (c.otd.propertyTax == null || c.otd.propertyTax === '') && c.otd.includeTagOffice !== false) ? '<span class="pill amber">Property tax not included yet</span>' : '') + '</div></div>';
+}
+function renderCar() {
+  var c = car(), n = nums(c), pend = n.pr.pending;
+  var h = '<div class="carhead"><button class="icon-btn" data-act="garage" aria-label="Back to garage" style="color:var(--ink)">' + ICON.back + '</button>' +
+    '<h2>' + esc(c.title) + '</h2><button class="btn small" data-act="rename">Rename</button>' +
+    '<select data-bind="status" aria-label="Status" style="width:auto">' + opts(STATUSES, c.status) + '</select></div>';
+  h += band(c, n);
+  h += '<div class="tabs" role="tablist">' + TABS.map(function (t) {
+    return '<button role="tab" data-act="tab" data-tab="' + t.k + '" aria-selected="' + (S.tab === t.k) + '">' + t.l + (t.k === 'overview' && pend ? '<span class="badge">' + pend + '</span>' : '') + (t.k === 'talks' && live(c.talks).length ? '<span class="pill">' + live(c.talks).length + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+  var fn = { overview: tabOverview, listing: tabListing, lot: tabLot, inspection: tabInspection, talks: tabTalks, otd: tabOtd }[S.tab] || tabOverview;
+  h += fn(c, n);
+  return h;
+}
+
+/* ---------- overview & ledger ---------- */
+var SRC_LABEL = { market: 'Market adjustments', photo: 'Lot photos', lot: 'Lot visit', ppi: 'Inspection', talk: 'Talks', manual: 'Your adjustments' };
+function ledgerRow(it) {
+  var ch = C.chosen(it), sign = +it.sign > 0 ? 1 : -1;
+  return '<div class="li ' + (it.status || '') + '" data-li="' + it.uid + '">' +
+    '<div><div class="lab">' + esc(it.label) + (it.safety ? ' <span class="pill red">Fix before purchase or price in full</span>' : '') + '</div>' +
+    '<div class="small muted">' + esc(it.category || '') + (it.costHigh ? ' &middot; range ' + money(it.costLow) + ' to ' + money(it.costHigh) : '') + (it.evidence ? ' &middot; ' + esc(it.evidence) : '') + '</div></div>' +
+    '<div class="amt ' + (sign > 0 ? 'pos' : 'neg') + '" style="font-weight:700;text-align:right">' + (sign > 0 ? '+' : '-') + money(ch) + '</div>' +
+    '<div class="ctl"><span class="seg" role="group" aria-label="Use this item">' +
+    '<button data-act="liStatus" data-v="accepted" aria-pressed="' + (it.status === 'accepted') + '">Accept</button>' +
+    '<button data-act="liStatus" data-v="pending" aria-pressed="' + (it.status === 'pending') + '">Later</button>' +
+    '<button class="rej" data-act="liStatus" data-v="rejected" aria-pressed="' + (it.status === 'rejected') + '">Reject</button></span>' +
+    '<label class="small muted" for="ch-' + it.uid + '">Amount</label><input type="text" inputmode="decimal" id="ch-' + it.uid + '" data-li-f="chosen" value="' + esc(commas(ch)) + '">' +
+    '<button class="btn small" data-act="liSign" title="Switch between deduction and addition">' + (sign > 0 ? 'Adds value' : 'Deducts') + '</button>' +
+    '<button class="btn small danger" data-act="liDel" aria-label="Delete item">&times;</button></div></div>';
+}
+function ledgerHtml(c, sources) {
+  var items = live(c.ledger).filter(function (it) { return !sources || sources.indexOf(it.source) >= 0; });
+  if (!items.length) return '<div class="empty small">No adjustments yet.</div>';
+  var groups = {};
+  items.forEach(function (it) { (groups[it.source] = groups[it.source] || []).push(it); });
+  return Object.keys(groups).map(function (g) {
+    var list = groups[g].sort(function (a, b) { return (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || (b.safety ? 1 : 0) - (a.safety ? 1 : 0) || (a.createdAt || 0) - (b.createdAt || 0); });
+    return (sources && sources.length === 1 ? '' : '<h3 style="margin-top:.6rem">' + esc(SRC_LABEL[g] || g) + '</h3>') + list.map(ledgerRow).join('');
+  }).join('');
+}
+function tabOverview(c, n) {
+  var h = '', st = c.startTarget, cur = n.target;
+  if (st && cur && st.otd !== cur.otd) {
+    var d = cur.otd - st.otd;
+    h += '<div class="callout ' + (d < 0 ? 'green' : 'amber') + '">Since the first research, your Target moved ' + (d < 0 ? 'down ' : 'up ') + money(Math.abs(d)) + ' (from ' + money(st.otd) + ' to ' + money(cur.otd) + ' out the door).</div>';
+  }
+  var next = [];
+  if (!c.listing.text && !c.listing.extracted) next.push('Paste the listing on the <a href="#car/' + c.uid + '/listing">Listing</a> tab.');
+  else if (n.pr.fairLow == null) next.push('Run <a href="#car/' + c.uid + '/listing">Research market</a> or enter KBB or Edmunds values by hand.');
+  if (n.pr.pending) next.push('Review ' + plural(n.pr.pending, 'pending adjustment') + ' below.');
+  if (c.stage === 'listing' && n.pr.fairLow != null) next.push('Heading to the lot? Use the <a href="#car/' + c.uid + '/lot">Lot</a> tab for photos and the checklist.');
+  if (!live(c.quotes).length && n.target) next.push('Ask for a written out the door quote (button on the OTD sheet).');
+  if (next.length) h += '<div class="card"><h2>Next steps</h2><ul class="small" style="margin:0;padding-left:1.2rem">' + next.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+  h += '<div class="card"><div class="row between"><h2>Adjustments ledger</h2><button class="btn small" data-act="addItem">Add adjustment</button></div>' +
+    '<p class="small muted" style="margin-top:0">Only accepted items move the numbers. Each one comes off (or adds to) every price above.</p>' + ledgerHtml(c) + '</div>';
+  h += '<div class="card"><h2>Stage</h2><div class="seg" role="group" aria-label="Stage">' + Object.keys(STAGES).map(function (k) { return '<button data-act="stage" data-v="' + k + '" aria-pressed="' + (c.stage === k) + '">' + STAGES[k] + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="margin-top:.8rem"><button class="btn" data-act="share">Copy summary</button><button class="btn" data-act="finance">Financing options</button><span class="grow"></span><button class="btn danger" data-act="delCar">Delete car</button></div></div>';
+  return h;
+}
+
+/* ---------- listing tab ---------- */
+function fld(label, bind, val, o) {
+  o = o || {};
+  var id = 'f-' + bind.replace(/\W/g, '-'), cls = o.low ? ' class="lowconf"' : '';
+  return '<div><label class="lbl" for="' + id + '">' + esc(label) + (o.low ? ' <span class="pill amber">check</span>' : '') + '</label><input type="text"' + cls + ' id="' + id + '" data-bind="' + bind + '"' + (o.num ? ' data-type="num" inputmode="decimal"' : '') + ' value="' + esc(o.num && val != null && val !== '' ? (o.cents ? val : commas(val)) : val == null ? '' : val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '></div>';
+}
+function tabListing(c) {
+  var L = c.listing, v = L.extracted || {}, fc = v.fieldConfidence || {}, M = c.market, man = M.manual || {};
+  function low(f) { return fc[f] != null && fc[f] < 0.6; }
+  var busyX = S.busy['extract' + c.uid], busyR = S.busy['research' + c.uid];
+  var h = '<div class="card"><h2>Listing</h2>' +
+    '<label class="lbl" for="lUrl">Listing link (optional)</label><input type="url" id="lUrl" data-bind="listing.url" value="' + esc(L.url) + '" placeholder="https://...">' +
+    '<label class="lbl" for="lText">Listing text</label><textarea id="lText" data-bind="listing.text" rows="7" placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here.">' + esc(L.text) + '</textarea>' +
+    '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="extract"' + (busyX ? ' disabled' : '') + '>' + (busyX ? '<span class="spin"></span> Reading...' : ICON.spark + ' Extract details') + '</button><button class="btn" data-act="quickParse">Quick parse (no AI)</button></div>' +
+    '<p class="small muted">Most listing sites block apps from opening them, so paste the text. If you add the link, Claude may try to read it during research.</p></div>';
+  h += '<div class="card"><h2>Vehicle</h2><div class="grid3">' +
+    fld('Year', 'listing.extracted.year', v.year, { low: low('year') }) + fld('Make', 'listing.extracted.make', v.make, { low: low('make') }) + fld('Model', 'listing.extracted.model', v.model, { low: low('model') }) +
+    fld('Trim', 'listing.extracted.trim', v.trim, { low: low('trim') }) + fld('Miles', 'listing.extracted.miles', v.miles, { num: 1, low: low('miles') }) + fld('VIN', 'listing.extracted.vin', v.vin, { low: low('vin') }) +
+    fld('Color', 'listing.extracted.exteriorColor', v.exteriorColor) + fld('Drivetrain', 'listing.extracted.drivetrain', v.drivetrain) + fld('Engine', 'listing.extracted.engine', v.engine) +
+    fld('Title status', 'listing.extracted.titleStatus', v.titleStatus) + fld('Owners', 'listing.extracted.owners', v.owners, { num: 1 }) + fld('Accidents', 'listing.extracted.accidents', v.accidents) +
+    '</div><div class="grid3">' + fld('Asking price', 'listing.askingPrice', L.askingPrice, { num: 1 }) +
+    '<div><label class="lbl" for="lSeller">Seller type</label><select id="lSeller" data-bind="listing.sellerType">' + opts([{ v: 'dealer', l: 'Dealer' }, { v: 'private', l: 'Private party' }], L.sellerType) + '</select></div>' +
+    fld('Seller name', 'listing.sellerName', L.sellerName) + fld('Dealer ZIP', 'listing.dealerZip', L.dealerZip, { ph: 'Sets the tax rate' }) + fld('Your ZIP', 'listing.buyerZip', L.buyerZip, { ph: (S.doc.profile && S.doc.profile.zip) || '67202' }) + '</div>' +
+    (v.options && v.options.length ? '<p class="small"><b>Options:</b> ' + esc(v.options.join(', ')) + '</p>' : '') +
+    (v.serviceRecords ? '<p class="small"><b>Service records:</b> ' + esc(v.serviceRecords) + '</p>' : '') +
+    ((L.redFlags || []).length ? '<div class="callout red"><b>Red flags in the listing</b><ul style="margin:.2rem 0;padding-left:1.1rem">' + L.redFlags.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+  h += '<div class="card"><div class="row between"><h2>Market range</h2>' + confPill(M.confidence) + '</div>';
+  if (M.fairLow != null) {
+    h += '<div class="grid3" style="text-align:center;margin:.3rem 0 .6rem"><div><div class="small muted">Fair low</div><b style="font-size:1.2rem">' + money(M.fairLow) + '</b></div><div><div class="small muted">Fair middle</div><b style="font-size:1.2rem">' + money(M.fairMid) + '</b></div><div><div class="small muted">Fair high</div><b style="font-size:1.2rem">' + money(M.fairHigh) + '</b></div></div>' +
+      '<p class="small muted" style="margin:.2rem 0">Dealer retail vehicle price before tax and fees. ' + esc(M.confidenceWhy || '') + (M.researchedAt ? ' Researched ' + fmtDate(M.researchedAt) + '.' : '') + '</p>';
+  } else h += '<p class="small muted">No range yet. Research the market, or type KBB or Edmunds values in Manual values below.</p>';
+  if (M.noTools) h += '<div class="callout amber">Web search was not available for this key, so this range came from Claude\'s general knowledge only. Treat it as a rough guide and enter real values below.</div>';
+  h += '<div class="row"><button class="btn primary" data-act="research"' + (busyR ? ' disabled' : '') + '>' + (busyR ? '<span class="spin"></span> Researching (about a minute)...' : ICON.spark + (M.researchedAt ? ' Re-research market' : ' Research market')) + '</button>' +
+    '<span class="small muted">Uses up to ' + S.set.maxSearches + ' web searches ($0.01 each) plus tokens.</span></div>';
+  if ((M.comps || []).length) {
+    h += '<h3 style="margin-top:.8rem">Comparable listings</h3><div class="scrollx"><table class="t"><thead><tr><th>Listing</th><th class="n">Price</th><th class="n">Miles</th><th class="n">Distance</th></tr></thead><tbody>' +
+      M.comps.map(function (x) { return '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || 'Listing') + '</a>' : esc(x.title)) + (x.source ? ' <span class="tiny muted">' + esc(x.source) + '</span>' : '') + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + (x.miles != null ? commas(x.miles) : '') + '</td><td class="n">' + (x.distance != null ? x.distance + ' mi' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function bookRow(name, b) {
+    b = b || {}; if (b.tradeIn == null && b.privateParty == null && b.dealerRetail == null) return '';
+    return '<tr><td>' + name + (b.where ? '<div class="tiny muted">' + esc(b.where) + '</div>' : '') + '</td><td class="n">' + money(b.tradeIn) + '</td><td class="n">' + money(b.privateParty) + '</td><td class="n">' + money(b.dealerRetail) + '</td></tr>';
+  }
+  var books = bookRow('KBB', M.kbb) + bookRow('Edmunds', M.edmunds);
+  if (books) h += '<h3 style="margin-top:.8rem">Book values found in text</h3><table class="t"><thead><tr><th></th><th class="n">Trade-in</th><th class="n">Private</th><th class="n">Dealer retail</th></tr></thead><tbody>' + books + '</tbody></table>';
+  if (M.notes) h += '<p class="small">' + esc(M.notes) + '</p>';
+  if ((M.sources || []).length) h += '<details style="margin-top:.5rem"><summary class="small"><b>Sources (' + M.sources.length + ')</b></summary><ul class="small">' + M.sources.map(function (s) { return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + '</a></li>'; }).join('') + '</ul></details>';
+  h += '<div class="sec"><h3>Manual values</h3><p class="small muted" style="margin:.2rem 0">KBB and Edmunds valuation pages need a real browser, so Claude often cannot read them. Look the car up yourself and type the dealer retail range here; each box you fill overrides the AI value.</p><div class="grid3">' +
+    fld('Fair low', 'market.manual.fairLow', man.fairLow, { num: 1, ph: M.fairLow != null ? commas(M.fairLow) : '' }) + fld('Fair middle', 'market.manual.fairMid', man.fairMid, { num: 1, ph: M.fairMid != null ? commas(M.fairMid) : '' }) + fld('Fair high', 'market.manual.fairHigh', man.fairHigh, { num: 1, ph: M.fairHigh != null ? commas(M.fairHigh) : '' }) + '</div>' +
+    '<div class="row small" style="margin-top:.4rem"><a href="https://www.kbb.com/whats-my-car-worth/" target="_blank" rel="noopener">KBB</a><a href="https://www.edmunds.com/appraisal/" target="_blank" rel="noopener">Edmunds</a><a href="https://www.cargurus.com/" target="_blank" rel="noopener">CarGurus</a><a href="https://www.cars.com/" target="_blank" rel="noopener">Cars.com</a></div></div></div>';
+  h += '<div class="card"><h2>Market adjustments</h2>' + ledgerHtml(c, ['market']) + '</div>';
+  return h;
+}
+
+/* ---------- lot tab ---------- */
+var LOT_CHECKS = ['Cold start (engine cool, no smoke or knocks)', 'Tire date codes and tread on all four', 'No dash warning lights', 'Both keys and fobs', 'Owner manuals', 'Title in hand (no lien surprise)', 'Panel gaps and paint match', 'Under the hood: leaks, fluid color', 'Test drive: brakes, steering pull, shifting', 'All windows, locks, HVAC, screen work'];
+function tabLot(c) {
+  var photos = live(c.photos).sort(function (a, b) { return (a.takenAt || 0) - (b.takenAt || 0); }), busy = S.busy['photos' + c.uid];
+  var selN = photos.filter(function (p) { return S.lotSel[p.uid]; }).length;
+  var h = '<div class="card"><div class="row between"><h2>Photos</h2><label class="btn primary">' + ICON.cam + ' Add photos<input type="file" id="photoIn" accept="image/*" capture="environment" multiple class="hide"></label></div>' +
+    '<p class="small muted" style="margin-top:0">Shoot tires, dash with the engine on, panels, any damage, the window sticker and the odometer. Full photos stay on this device; small thumbnails sync.</p>';
+  if (photos.length) {
+    h += '<div class="photos">' + photos.map(function (p) {
+      return '<figure><img alt="' + esc(p.caption || 'Car photo') + '" ' + (p.blobKey ? 'data-blob="' + esc(p.blobKey) + '" ' : '') + 'src="' + (p.thumb || '') + '" data-act="viewPhoto" data-uid="' + p.uid + '">' +
+        (p.blobKey ? '<input type="checkbox" class="sel" data-sel="' + p.uid + '" aria-label="Select for analysis"' + (S.lotSel[p.uid] ? ' checked' : '') + '>' : '') +
+        '<figcaption>' + esc(p.caption || fmtDate(p.takenAt)) + (p.analyzedAt ? ' &#10003;' : '') + '</figcaption></figure>';
+    }).join('') + '</div>' +
+      '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-act="analyzePhotos"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Looking...' : ICON.spark + ' Analyze ' + (selN ? selN + ' selected' : 'newest 6')) + '</button><span class="small muted">Up to 6 photos per run. Only photos taken on this device can be analyzed.</span></div>';
+  } else h += '<div class="empty small">No photos yet.</div>';
+  if (c.lotSummary) h += '<p class="small" style="margin-top:.6rem"><b>Photo read:</b> ' + esc(c.lotSummary) + '</p>';
+  h += '</div>';
+  h += '<div class="card"><h2>Findings from photos and the lot</h2>' + ledgerHtml(c, ['photo', 'lot']) + '<button class="btn small" data-act="addItem" data-src="lot" style="margin-top:.4rem">Add a lot finding</button></div>';
+  var checks = c.checks || {};
+  h += '<div class="card"><h2>Lot checklist</h2>' + LOT_CHECKS.map(function (it, i) {
+    var s = checks[i] || 'unknown';
+    return '<div class="chk"><span class="grow small">' + esc(it) + '</span><span class="seg" role="group" aria-label="' + esc(it) + '">' +
+      '<button data-act="check" data-i="' + i + '" data-v="ok" aria-pressed="' + (s === 'ok') + '">OK</button><button class="rej" data-act="check" data-i="' + i + '" data-v="concern" aria-pressed="' + (s === 'concern') + '">Concern</button></span></div>';
+  }).join('') + '</div>';
+  var notes = live(c.notes).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  h += '<div class="card"><h2>Notes</h2><textarea id="noteIn" rows="3" placeholder="What you noticed, what the salesperson said, test drive impressions..."></textarea><div class="row" style="margin-top:.4rem"><button class="btn" data-act="addNote">Add note</button></div>' +
+    notes.map(function (x) { return '<div class="li"><div><div class="small muted">' + fmtDate(x.at) + '</div><div style="white-space:pre-wrap">' + esc(x.text) + '</div></div><div><button class="btn small danger" data-act="delNote" data-uid="' + x.uid + '" aria-label="Delete note">&times;</button></div></div>'; }).join('') + '</div>';
+  return h;
+}
+
+/* ---------- inspection tab ---------- */
+function tabInspection(c) {
+  var P = c.ppi || {}, busy = S.busy['ppi' + c.uid];
+  var h = '<div class="card"><h2>Pre-purchase inspection</h2><div class="grid2">' + fld('Shop', 'ppi.shop', P.shop, { ph: 'Independent shop name' }) +
+    '<div><label class="lbl" for="ppiDate">Date</label><input type="date" id="ppiDate" data-bind="ppi.date" value="' + esc(P.date) + '"></div></div>' +
+    '<label class="lbl" for="ppiText">Findings (paste or type)</label><textarea id="ppiText" data-bind="ppi.rawText" rows="7" placeholder="Paste the inspection report text, or type what the mechanic told you.">' + esc(P.rawText) + '</textarea>' +
+    '<label class="lbl" for="ppiFiles">Or attach the report (PDF or photos)</label><input type="file" id="ppiFiles" accept="application/pdf,image/*" multiple>' +
+    '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-act="analyzePpi"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Reading the report...' : ICON.spark + ' Analyze inspection') + '</button>' +
+    '<span class="small muted">Repair costs are estimated for an independent Wichita shop ($120 to $160 an hour, aftermarket parts).</span></div></div>';
+  if (P.summary || (P.dealBreakers || []).length) {
+    h += '<div class="card"><h2>Summary</h2>' + (P.summary ? '<p>' + esc(P.summary) + '</p>' : '') +
+      ((P.dealBreakers || []).length ? '<div class="callout red"><b>Possible deal breakers</b><ul style="margin:.2rem 0;padding-left:1.1rem">' + P.dealBreakers.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (P.analyzedAt ? '<p class="small muted">Analyzed ' + fmtDate(P.analyzedAt) + '</p>' : '') + '</div>';
+  }
+  h += '<div class="card"><div class="row between"><h2>Inspection findings</h2><button class="btn small" data-act="addItem" data-src="ppi">Add finding</button></div><p class="small muted" style="margin-top:0">Accept the items you will price in. Safety items should be fixed before purchase or deducted in full.</p>' + ledgerHtml(c, ['ppi']) + '</div>';
+  return h;
+}
+
+/* ---------- talks tab ---------- */
+function list(title, arr) { return arr && arr.length ? '<h3>' + title + '</h3><ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+function coachHtml(c, t) {
+  var a = t.analysis; if (!a) return '';
+  var nb = nums(c), h = '<div class="coach">';
+  if (a.summary) h += '<p>' + esc(a.summary) + '</p>';
+  var nm = a.nextMove || {};
+  if (nm.counterOtd != null || (nm.script || []).length) {
+    h += '<h3>Your next move</h3>';
+    if (nm.counterOtd != null) {
+      var cl = C.clampCounter(nm.counterOtd, nb.opening && nb.opening.otd, nb.walkAway && nb.walkAway.otd);
+      h += '<p style="font-size:1.15rem"><b>Counter at ' + money(cl.value) + ' out the door</b>' + (cl.clamped ? ' <span class="pill amber">adjusted to stay between your Opening and Walk-away</span>' : '') + '</p>';
+    }
+    (nm.script || []).forEach(function (s) { h += '<div class="script">' + esc(s) + '</div>'; });
+    h += list('Questions to ask', nm.questions);
+    if (nm.walkWhen) h += '<div class="callout red"><b>When to walk:</b> ' + esc(nm.walkWhen) + '</div>';
+  }
+  if ((a.quotes || []).length) h += '<h3>Numbers quoted</h3><table class="t"><tbody>' + a.quotes.map(function (q) { return '<tr><td>' + esc(q.what) + (q.said ? '<div class="tiny muted">' + esc(q.said) + '</div>' : '') + '</td><td>' + esc(q.otdOrPrice) + '</td><td class="n">' + money(q.amount) + '</td></tr>'; }).join('') + '</tbody></table>';
+  h += list('Promises to get in writing', a.promises) + list('Fees mentioned', a.fees) + list('Add-ons pushed', a.addOns) + list('Pressure tactics spotted', a.tactics) + list('Your leverage', a.leverage);
+  if ((a.timeline || []).length) h += '<details><summary class="small"><b>Timeline (' + a.timeline.length + ')</b></summary><ol class="small">' + a.timeline.map(function (x) { return '<li>' + (x.speaker ? '<b>' + esc(x.speaker) + ':</b> ' : '') + esc(x.point) + (x.when ? ' <span class="muted">' + esc(x.when) + '</span>' : '') + '</li>'; }).join('') + '</ol></details>';
+  if (a.dealerQuote) h += '<div class="row" style="margin-top:.5rem"><button class="btn" data-act="saveQuote" data-uid="' + t.uid + '"' + (t.quoteSaved ? ' disabled' : '') + '>' + (t.quoteSaved ? 'Quote saved to OTD sheet' : 'Save dealer quote to OTD sheet') + '</button></div>';
+  return h + '</div>';
+}
+function tabTalks(c) {
+  var talks = live(c.talks).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  var h = '<div class="card"><h2>Dealer conversations</h2><p class="small muted" style="margin-top:0">Record on the lot or paste notes and texts. The coach pulls out every number, fee, promise and pressure tactic, then suggests your next counter in out the door dollars.</p>' +
+    '<div class="row"><button class="btn primary" data-act="record">' + ICON.mic + ' Record a talk</button><button class="btn" data-act="pasteTalk">Paste or type a talk</button></div>' +
+    '<p class="tiny muted">Kansas is a one-party consent state, so you may record a conversation you are part of. Other states may require everyone\'s consent; check before recording elsewhere.</p></div>';
+  if (!talks.length) h += '<div class="empty small">No talks yet.</div>';
+  talks.forEach(function (t) {
+    var busy = S.busy['coach' + t.uid];
+    h += '<div class="card"><div class="row between"><div><b>' + esc(t.place || 'Conversation') + '</b> <span class="small muted">' + fmtDate(t.at) + (t.people ? ' &middot; ' + esc(t.people) : '') + (t.durationSec ? ' &middot; ' + Math.round(t.durationSec / 60) + ' min' : '') + '</span></div>' +
+      '<div class="row">' + (t.audioKey ? '<button class="btn small" data-act="playTalk" data-uid="' + t.uid + '">Play</button>' : '') + '<button class="btn small" data-act="editTalk" data-uid="' + t.uid + '">Edit</button><button class="btn small danger" data-act="delTalk" data-uid="' + t.uid + '" aria-label="Delete talk">&times;</button></div></div>' +
+      '<details' + (t.analysis ? '' : ' open') + '><summary class="small">Transcript (' + (t.transcript || '').split(/\s+/).filter(Boolean).length + ' words)</summary><div class="small" style="white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--soft);padding:.5rem;border-radius:8px">' + esc(t.transcript || '(empty)') + '</div></details>' +
+      '<div id="audio-' + t.uid + '"></div>' +
+      '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="coach" data-uid="' + t.uid + '"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Coaching...' : ICON.spark + (t.analysis ? ' Re-run coach' : ' Coach me')) + '</button></div>' +
+      coachHtml(c, t) + '</div>';
+  });
+  return h;
+}
+
+/* ---------- OTD sheet ---------- */
+function otdField(label, key, val, o) {
+  o = o || {};
+  return '<div><label class="lbl" for="o-' + key + '">' + label + '</label><input type="text" inputmode="decimal" id="o-' + key + '" data-bind="otd.' + key + '" data-type="num"' + (o.nullable ? ' data-null="1"' : '') + ' value="' + esc(val == null || val === '' ? '' : (o.raw ? val : C.round2(val))) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '></div>';
+}
+function quoteOtd(c, q) {
+  var base = C.clone(c.otd), L = q.lines || {};
+  Object.keys(L).forEach(function (k) { if (k === 'addOns') base.addOns = L.addOns.map(function (a) { return { label: a.label, amount: a.amount, taxable: true, wanted: true }; }); else base[k] = L[k]; });
+  return { inputs: base, r: C.otd(base) };
+}
+function tabOtd(c, n) {
+  var O = c.otd, priceNull = O.price == null || O.price === '';
+  var used = C.clone(O); if (priceNull && n.target) used.price = n.target.price;
+  var r = C.otd(used), busy = S.busy['fees' + c.uid], priv = !!O.privateSale;
+  var h = '<div class="card"><h2>Vehicle price</h2><div class="grid2">' + otdField('Price for this sheet', 'price', O.price, { nullable: 1, ph: n.target ? 'Target: ' + C.round2(n.target.price) : 'Enter a price' }) +
+    '<div><label class="lbl">Quick fill</label><div class="row">' + (n.opening ? '<button class="btn small" data-act="usePrice" data-v="opening">Opening</button><button class="btn small" data-act="usePrice" data-v="target">Target</button><button class="btn small" data-act="usePrice" data-v="walkAway">Walk-away</button>' : '') + (c.listing.askingPrice ? '<button class="btn small" data-act="usePrice" data-v="asking">Asking</button>' : '') + '</div></div></div>' +
+    (priceNull && n.target ? '<p class="small muted">Blank price follows your Target (' + money(n.target.price) + ').</p>' : '') +
+    '<label class="row small" style="margin-top:.5rem"><input type="checkbox" data-bind="otd.privateSale" data-type="bool"' + (priv ? ' checked' : '') + '> Private party sale (no doc fee, no trade-in tax credit, tax paid at the tag office)</label></div>';
+  if (!priv) {
+    h += '<div class="card"><h2>Dealer fees and add-ons</h2><div class="grid2">' + otdField('Doc fee (Kansas has no cap)', 'docFee', O.docFee) + otdField('Service contract (taxable)', 'serviceContract', O.serviceContract) +
+      otdField('GAP (not taxed if listed separately)', 'gap', O.gap) + otdField('Dealer discount (lowers tax)', 'dealerDiscount', O.dealerDiscount) + otdField('Manufacturer rebate (after tax)', 'mfrRebate', O.mfrRebate) + '</div>' +
+      '<p class="tiny muted">Kansas taxed manufacturer rebates again after the 2018 to 2024 exemption ended on June 30, 2024. Confirm how the dealer applies yours.</p>' +
+      '<h3 style="margin-top:.6rem">Add-ons</h3>' + (O.addOns || []).map(function (a, i) {
+        return '<div class="row" style="margin:.3rem 0"><input type="text" data-addon="' + i + '" data-k="label" value="' + esc(a.label) + '" aria-label="Add-on name" style="flex:2;min-width:120px"><input type="text" inputmode="decimal" data-addon="' + i + '" data-k="amount" value="' + esc(a.amount) + '" aria-label="Add-on amount" style="flex:1;min-width:90px">' +
+          '<label class="small row"><input type="checkbox" data-addon="' + i + '" data-k="taxable"' + (a.taxable !== false ? ' checked' : '') + '> Taxed</label><label class="small row"><input type="checkbox" data-addon="' + i + '" data-k="wanted"' + (a.wanted !== false ? ' checked' : '') + '> Want it</label>' +
+          (a.wanted === false ? '<span class="pill amber">Ask to remove</span>' : '') + '<button class="btn small danger" data-act="delAddon" data-i="' + i + '" aria-label="Remove add-on">&times;</button></div>';
+      }).join('') + '<button class="btn small" data-act="addAddon">Add an add-on</button>' +
+      '<h3 style="margin-top:.6rem">Other fees</h3>' + (O.otherFees || []).map(function (a, i) {
+        return '<div class="row" style="margin:.3rem 0"><input type="text" data-other="' + i + '" data-k="label" value="' + esc(a.label) + '" aria-label="Fee name" style="flex:2;min-width:120px"><input type="text" inputmode="decimal" data-other="' + i + '" data-k="amount" value="' + esc(a.amount) + '" aria-label="Fee amount" style="flex:1;min-width:90px"><label class="small row"><input type="checkbox" data-other="' + i + '" data-k="taxable"' + (a.taxable ? ' checked' : '') + '> Taxed</label><button class="btn small danger" data-act="delOther" data-i="' + i + '" aria-label="Remove fee">&times;</button></div>';
+      }).join('') + '<button class="btn small" data-act="addOther">Add a fee</button></div>';
+    h += '<div class="card"><h2>Trade-in</h2><div class="grid2">' + otdField('Trade allowance', 'tradeAllowance', O.tradeAllowance) + otdField('Loan payoff on trade', 'tradePayoff', O.tradePayoff) + '</div>' +
+      (C.n(O.tradeAllowance) || C.n(O.tradePayoff) ? '<p class="small">Trade equity: <b class="' + (C.tradeEquity(O.tradeAllowance, O.tradePayoff) < 0 ? 'walk' : 'tgt') + '">' + money(C.tradeEquity(O.tradeAllowance, O.tradePayoff)) + '</b>. Kansas taxes the price after the trade allowance on dealer sales. Negotiate the car price first, then the trade.</p>' : '<p class="small muted">Leave at zero for no trade. Settle the car price before you bring up a trade.</p>') + '</div>';
+  }
+  h += '<div class="card"><h2>Sales tax</h2><div class="grid2">' + otdField('Rate (percent)', 'taxRate', O.taxRate, { raw: 1 }) + fld('Dealer ZIP', 'listing.dealerZip', c.listing.dealerZip) + '</div>' +
+    '<p class="small muted">' + esc(O.taxRateSource || '') + '</p>' +
+    '<div class="row"><button class="btn" data-act="lookupFees"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Looking up...' : ICON.spark + ' Look up fees for this ZIP') + '</button><button class="btn small" data-act="resetWichita">Wichita defaults</button></div>' +
+    (c.feeLookup ? feeLookupHtml(c.feeLookup) : '') +
+    '<p class="tiny muted">Kansas dealer sales are taxed at the dealer\'s location rate. If your home rate is higher, the county may collect the difference as local use tax when you register.</p></div>';
+  h += '<div class="card"><h2>Tag office (Sedgwick County)</h2><div class="grid3">' + otdField('Title and tag', 'titleFee', O.titleFee) + otdField('Modernization', 'modernizationFee', O.modernizationFee) + otdField('Facility', 'facilityFee', O.facilityFee) +
+    otdField('Registration (estimate)', 'registrationFee', O.registrationFee) + otdField('Vehicle property tax', 'propertyTax', O.propertyTax, { nullable: 1, ph: 'Not included yet' }) + '</div>' +
+    '<p class="small">Estimate property tax with the <a href="https://www.sedgwick.gov/tag-office/fees-and-payment/vehicle-property-tax-estimator/" target="_blank" rel="noopener">Sedgwick County estimator</a> or the <a href="https://mvs.dmv.kdor.ks.gov/VehiclePropertyTaxLookup" target="_blank" rel="noopener">Kansas lookup</a>.</p>' +
+    '<label class="row small"><input type="checkbox" data-bind="otd.includeTagOffice" data-type="bool"' + (O.includeTagOffice !== false ? ' checked' : '') + '> Include tag office costs in out the door</label></div>';
+  h += '<div class="card"><h2>Out the door</h2><div class="scrollx"><table class="t"><tbody>' + r.lines.map(function (l) {
+    return '<tr><td>' + esc(l.label) + (l.note ? ' <span class="small muted">(' + money(l.note) + ' off the taxable amount)</span>' : '') + '</td><td class="n">' + (l.key === 'tradeAllowance' ? '' : money(l.amount, true)) + '</td></tr>';
+  }).join('') +
+    '<tr><td class="muted">Taxable amount</td><td class="n muted">' + money(r.taxable, true) + '</td></tr>' +
+    '<tr class="tot"><td>Dealer total</td><td class="n">' + money(r.dealerTotal, true) + '</td></tr>' +
+    '<tr><td>Tag office' + (O.includeTagOffice === false ? ' (not included)' : '') + '</td><td class="n">' + money(r.tagOfficeTotal, true) + '</td></tr>' +
+    '<tr class="tot"><td>Out the door</td><td class="n tgt" style="font-size:1.2rem">' + money(r.otd, true) + '</td></tr>' +
+    (C.n(O.tradeAllowance) && !priv ? '<tr><td>Due after trade (allowance less payoff)</td><td class="n">' + money(r.dueAfterTrade, true) + '</td></tr>' : '') +
+    '</tbody></table></div>' + (r.missing.indexOf('propertyTax') >= 0 && O.includeTagOffice !== false ? '<p><span class="pill amber">Property tax not included yet</span></p>' : '') + '</div>';
+  var tgt = c.hitOtd != null ? c.hitOtd : n.target ? n.target.otd : null;
+  h += '<div class="card"><h2>Work back from a number</h2><div class="grid2"><div><label class="lbl" for="hitOtd">Out the door you want</label><input type="text" inputmode="decimal" id="hitOtd" value="' + esc(tgt == null ? '' : C.round2(tgt)) + '"></div>' +
+    '<div><label class="lbl">Offer at most</label><div style="font-size:1.4rem;font-weight:800" class="tgt" id="hitOut">' + (tgt != null ? money(C.maxPriceForOtd(tgt, used)) : '--') + '</div><div class="small muted">vehicle price with these fees</div></div></div></div>';
+  h += quotesHtml(c, r);
+  h += '<div class="card row"><button class="btn primary" data-act="copyRequest">Copy OTD request text</button><button class="btn" data-act="finance">Financing options</button><button class="btn" data-act="printOtd">Print</button></div>';
+  return h;
+}
+function feeLookupHtml(f) {
+  return '<div class="callout amber small"><b>Lookup result</b> ' + confPill(f.confidence) + '<br>' +
+    (f.taxRate != null ? 'Tax ' + f.taxRate + '% ' + (f.components || []).map(function (x) { return esc(x.name) + (x.rate != null ? ' ' + x.rate + '%' : ''); }).join(', ') + '<br>' : '') +
+    (f.docFeeTypical != null ? 'Typical doc fee ' + money(f.docFeeTypical) + '<br>' : '') + (f.tradeCredit ? 'Trade-in: ' + esc(f.tradeCredit) + '<br>' : '') + (f.docFeeTaxable ? 'Doc fee tax: ' + esc(f.docFeeTaxable) + '<br>' : '') + (f.notes ? esc(f.notes) + '<br>' : '') +
+    (f.sources || []).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + '</a>'; }).join(' &middot; ') + '</div>';
+}
+var QKEYS = [['price', 'Vehicle price'], ['docFee', 'Doc fee'], ['addOns', 'Add-ons'], ['serviceContract', 'Service contract'], ['gap', 'GAP'], ['dealerDiscount', 'Dealer discount'], ['mfrRebate', 'Rebate'], ['tradeAllowance', 'Trade allowance'], ['taxRate', 'Tax rate %']];
+function addOnTotal(list) { return (list || []).reduce(function (s, a) { return s + (a.wanted === false ? 0 : C.n(a.amount)); }, 0); }
+function quotesHtml(c, mine) {
+  var qs = live(c.quotes).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  var h = '<div class="card"><div class="row between"><h2>Dealer quotes</h2><button class="btn small" data-act="addQuote">Enter a quote</button></div>';
+  if (!qs.length) return h + '<p class="small muted">Ask for the buyer\'s order in writing, then enter it here (or save it from a coached talk) to compare line by line.</p></div>';
+  qs.forEach(function (q) {
+    var qo = quoteOtd(c, q), L = q.lines || {}, rows = '';
+    QKEYS.forEach(function (k) {
+      var mineV = k[0] === 'addOns' ? addOnTotal(c.otd.addOns) : k[0] === 'price' ? (c.otd.price != null && c.otd.price !== '' ? c.otd.price : (nums(c).target || {}).price) : c.otd[k[0]];
+      var theirs = k[0] === 'addOns' ? (L.addOns ? addOnTotal(L.addOns) : null) : L[k[0]];
+      if (theirs == null) return;
+      var d = C.n(theirs) - C.n(mineV);
+      rows += '<tr><td>' + k[1] + '</td><td class="n">' + (k[0] === 'taxRate' ? C.n(mineV) + '%' : money(mineV)) + '</td><td class="n">' + (k[0] === 'taxRate' ? theirs + '%' : money(theirs)) + '</td><td class="n ' + (Math.abs(d) > 0.5 ? 'diff' : '') + '">' + (Math.abs(d) > 0.5 ? (d > 0 ? '+' : '') + (k[0] === 'taxRate' ? C.round2(d) + '%' : money(d)) : '') + '</td></tr>';
+    });
+    var their = q.quotedOtd != null ? q.quotedOtd : qo.r.otd, dd = their - mine.otd;
+    rows += '<tr class="tot"><td>Out the door</td><td class="n">' + money(mine.otd) + '</td><td class="n">' + money(their) + (q.quotedOtd == null ? '<div class="tiny muted">computed</div>' : '') + '</td><td class="n ' + (dd > 0.5 ? 'diff' : '') + '">' + (Math.abs(dd) > 0.5 ? (dd > 0 ? '+' : '') + money(dd) : '') + '</td></tr>';
+    h += '<div class="sec"><div class="row between"><b>' + esc(q.from === 'talk' ? 'From a talk' : 'Entered quote') + ' &middot; ' + fmtDate(q.at) + '</b><button class="btn small danger" data-act="delQuote" data-uid="' + q.uid + '" aria-label="Delete quote">&times;</button></div>' +
+      '<div class="scrollx"><table class="t"><thead><tr><th></th><th class="n">This sheet</th><th class="n">Dealer</th><th class="n">Difference</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (q.notes ? '<p class="small">' + esc(q.notes) + '</p>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- compare ---------- */
+function openCompare() {
+  var all = cars().filter(function (c) { return c.status !== 'passed'; });
+  if (all.length < 2) { toast('Save at least two cars to compare.'); return; }
+  var pick = (S.meta.cmp || []).filter(function (u) { return S.doc.cars[u]; });
+  if (!pick.length) pick = all.slice(0, 4).map(function (c) { return c.uid; });
+  var sh = openSheet('Compare cars', '', '<button class="btn" data-act="cmpCsv">Export CSV</button><button class="btn primary" data-close>Done</button>', { wide: true });
+  function draw() {
+    var sel = pick.map(function (u) { return S.doc.cars[u]; }).filter(Boolean);
+    var rows = sel.map(function (c) { var n = nums(c), v = c.listing.extracted || {}; return { c: c, n: n, v: v }; });
+    function row(label, fn, best) {
+      var vals = rows.map(fn), bi = -1;
+      if (best) { var nums2 = vals.map(function (x) { return typeof x === 'number' ? x : null; }); var cand = nums2.filter(function (x) { return x != null; }); if (cand.length > 1) { var b = best === 'min' ? Math.min.apply(null, cand) : Math.max.apply(null, cand); bi = nums2.indexOf(b); } }
+      return '<tr><th>' + label + '</th>' + vals.map(function (x, i) { return '<td class="n' + (i === bi ? ' best-cell' : '') + '">' + (typeof x === 'number' ? (label === 'Miles' || label === 'Year' ? (label === 'Year' ? x : commas(x)) : label === 'Safety items' ? x : money(x)) : esc(x == null ? '--' : x)) + '</td>'; }).join('') + '</tr>';
+    }
+    var h = '<p class="small muted">Pick up to four cars. Green marks the best value in each row.</p><div class="row">' + all.map(function (c) { return '<label class="pill" style="padding:.4rem .7rem;font-size:.85rem"><input type="checkbox" data-cmp="' + c.uid + '"' + (pick.indexOf(c.uid) >= 0 ? ' checked' : '') + '> ' + esc(c.title) + '</label>'; }).join('') + '</div>';
+    h += '<div class="scrollx" style="margin-top:.6rem"><table class="t"><thead><tr><th></th>' + rows.map(function (r) { return '<th class="n" style="text-transform:none;font-size:.85rem;color:var(--ink)">' + esc(r.c.title) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      row('Year', function (r) { return r.v.year || null; }, 'max') + row('Miles', function (r) { return r.v.miles || null; }, 'min') +
+      row('Asking', function (r) { return r.c.listing.askingPrice || null; }, 'min') + row('Fair middle', function (r) { return r.n.pr.fairMid; }) +
+      row('Deductions', function (r) { return r.n.pr.net; }, 'min') + row('Target OTD', function (r) { return r.n.target ? r.n.target.otd : null; }, 'min') +
+      row('Walk-away OTD', function (r) { return r.n.walkAway ? r.n.walkAway.otd : null; }, 'min') + row('Asking minus Target', function (r) { return r.c.listing.askingPrice && r.n.target ? r.c.listing.askingPrice - r.n.target.price : null; }, 'max') +
+      row('Safety items', function (r) { return r.n.pr.safety; }, 'min') + row('Confidence', function (r) { return r.n.pr.confidence || '--'; }) + row('Stage', function (r) { return STAGES[r.c.stage]; }) +
+      '</tbody></table></div>';
+    $('.sb', sh.el).innerHTML = h;
+  }
+  sh.el.addEventListener('change', function (e) {
+    var u = e.target.getAttribute('data-cmp'); if (!u) return;
+    if (e.target.checked) { if (pick.length >= 4) { e.target.checked = false; toast('Up to four cars.'); return; } pick.push(u); } else pick = pick.filter(function (x) { return x !== u; });
+    S.meta.cmp = pick; saveMeta(); draw();
+  });
+  sh.el.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-act="cmpCsv"]')) return;
+    var rows = [['Car', 'Year', 'Miles', 'Asking', 'Fair low', 'Fair mid', 'Fair high', 'Net deductions', 'Opening OTD', 'Target OTD', 'Walk-away OTD', 'Confidence', 'Status', 'Link']];
+    pick.forEach(function (u) { var c = S.doc.cars[u]; if (!c) return; var n = nums(c), v = c.listing.extracted || {}; rows.push([c.title, v.year, v.miles, c.listing.askingPrice, n.pr.fairLow, n.pr.fairMid, n.pr.fairHigh, n.pr.net, n.opening && n.opening.otd, n.target && n.target.otd, n.walkAway && n.walkAway.otd, n.pr.confidence, statusLabel(c.status), c.listing.url]); });
+    download('car-deal-compare.csv', C.csv(rows), 'text/csv');
+  });
+  draw();
+}
+
+/* ---------- finance ---------- */
+function openFinance(fromUid) {
+  var p = S.doc.profile, carsL = cars();
+  var srcUid = fromUid || S.carUid || (carsL[0] && carsL[0].uid) || '';
+  var loans = (S.meta.loans && S.meta.loans.length ? S.meta.loans : null) || [
+    Object.assign({ uid: 'prequal', lender: 'Pre-qualified', apr: 6.49, termMonths: 60, down: 0, fees: 0 }, p.prequal || {}, { uid: 'prequal' }),
+    { uid: uid(), lender: 'Dealer offer', apr: 7.49, termMonths: 72, down: 0, fees: 0 },
+    { uid: uid(), lender: 'Cash', apr: 0, termMonths: 0, down: 0, fees: 0 }];
+  if (p.prequal) loans[0] = Object.assign({}, loans[0], p.prequal, { uid: 'prequal' });
+  var sh = openSheet('Financing options', '', '<button class="btn small" data-act="finAdd">Add option</button><button class="btn small" data-act="finPre">Save first as my pre-qual</button><button class="btn small primary" data-close>Done</button>', { wide: true });
+  function otdFor() {
+    var c = S.doc.cars[srcUid]; if (!c) return { otd: 0, dueAfterTrade: 0 };
+    var n = nums(c), o = C.clone(c.otd); if (o.price == null || o.price === '') o.price = n.target ? n.target.price : c.listing.askingPrice;
+    return C.otd(o);
+  }
+  function draw() {
+    var o = otdFor(), rows = C.compareLoans(o, loans), c = S.doc.cars[srcUid];
+    var h = '<div class="grid2"><div><label class="lbl" for="finCar">Car</label><select id="finCar">' + opts(carsL.map(function (x) { return { v: x.uid, l: x.title }; }), srcUid) + '</select></div>' +
+      '<div><label class="lbl">Out the door from the OTD sheet</label><div style="font-size:1.3rem;font-weight:800">' + money(o.otd, true) + '</div>' + (c && C.n(c.otd.tradeAllowance) ? '<div class="small muted">Due after trade ' + money(o.dueAfterTrade, true) + ' (equity ' + money(C.tradeEquity(c.otd.tradeAllowance, c.otd.tradePayoff)) + ')</div>' : '') + '</div></div>';
+    h += '<div class="fin" style="margin-top:.7rem">' + loans.map(function (L, i) {
+      var r = rows[i];
+      return '<div class="col' + (r.cheapest ? ' best' : '') + '" data-loan="' + i + '"><div class="row between"><input type="text" data-lk="lender" value="' + esc(L.lender) + '" aria-label="Lender" style="font-weight:700">' + (i > 0 ? '<button class="btn small danger" data-act="finDel" data-i="' + i + '" aria-label="Remove option">&times;</button>' : '') + '</div>' +
+        '<label class="lbl">APR %</label><input type="text" inputmode="decimal" data-lk="apr" value="' + esc(L.apr) + '">' +
+        '<label class="lbl">Term (months, 0 for cash)</label><input type="text" inputmode="numeric" data-lk="termMonths" value="' + esc(L.termMonths) + '">' +
+        '<label class="lbl">Down payment</label><input type="text" inputmode="decimal" data-lk="down" value="' + esc(L.down) + '">' +
+        '<label class="lbl">Loan fees</label><input type="text" inputmode="decimal" data-lk="fees" value="' + esc(L.fees) + '">' +
+        '<div class="out"><div><span>Amount financed</span><b>' + money(r.amountFinanced) + '</b></div><div><span>Monthly</span><b>' + (r.termMonths ? money(r.payment, true) : '--') + '</b></div><div><span>Total interest</span><b>' + money(r.totalInterest) + '</b></div><div><span>Total paid</span><b>' + money(r.totalPaid) + '</b></div><div><span>Over cash price</span><b>' + money(r.overCash) + '</b></div></div>' +
+        '<div class="row" style="margin-top:.3rem">' + (r.cheapest ? '<span class="pill green">Cheapest overall</span>' : '') + (r.lowestPayment ? '<span class="pill amber">Lowest payment</span>' : '') + '</div></div>';
+    }).join('') + '</div>' +
+      '<p class="small muted">The lowest monthly payment is often the most expensive loan. Dealer rate offers can include a markup over what the lender approved, so hold them against your pre-qual. Negotiate the out the door price first, then talk financing.</p>';
+    $('.sb', sh.el).innerHTML = h;
+  }
+  function save() { S.meta.loans = loans; saveMeta(); }
+  sh.el.addEventListener('change', function (e) {
+    if (e.target.id === 'finCar') { srcUid = e.target.value; draw(); return; }
+    var col = e.target.closest('[data-loan]'), k = e.target.getAttribute('data-lk'); if (!col || !k) return;
+    var L = loans[+col.getAttribute('data-loan')]; L[k] = k === 'lender' ? e.target.value : (C.num(e.target.value) || 0);
+    save(); draw();
+  });
+  sh.el.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act');
+    if (a === 'finAdd') { if (loans.length >= 4) { toast('Up to four options.'); return; } loans.push({ uid: uid(), lender: 'Credit union', apr: 5.99, termMonths: 60, down: 0, fees: 0 }); save(); draw(); }
+    if (a === 'finDel') { loans.splice(+b.getAttribute('data-i'), 1); save(); draw(); }
+    if (a === 'finPre') { var f = loans[0]; S.doc.profile.prequal = { lender: f.lender, apr: f.apr, termMonths: f.termMonths, down: f.down, fees: f.fees }; S.doc.profile.updatedAt = now(); changed(true); toast('Pre-qual saved and synced.'); }
+  });
+  draw();
+}
+
+/* ---------- Claude ---------- */
+function NoKey() { var e = new Error('Add your Anthropic key in Settings to use Claude. Manual entry, the out the door math, compare and financing still work.'); e.noKey = true; return e; }
+async function claude(o) {
+  if (!window.AppKeys) throw new Error('The key ring did not load. Reload with a connection and try again.');
+  var key = await window.AppKeys.get();
+  if (!key) throw NoKey();
+  if (!window.AppModels) throw new Error('The model list did not load. Reload with a connection and try again.');
+  var model = await window.AppModels.get(o.tier || 'sonnet');
+  var tools = (o.tools || []).slice(), maxT = o.maxTokens || 8000, messages = [{ role: 'user', content: o.content }];
+  var blocks = [], texts = [], pauses = 0, grew = false, noTools = false, data = null;
+  for (var guard = 0; guard < 10; guard++) {
+    var body = { model: model, max_tokens: maxT, messages: messages };
+    if (o.system) body.system = o.system;
+    if (tools.length) body.tools = tools;
+    if (o.analysis) { body.thinking = { type: 'adaptive' }; body.output_config = { effort: 'medium' }; }
+    else { var th = window.AppModels.thinking ? window.AppModels.thinking(model) : undefined; if (th) body.thinking = th; }
+    var r;
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify(body) });
+    } catch (e) { throw new Error('Could not reach Claude. Check your connection and try again.'); }
+    if (!r.ok) {
+      var j = null; try { j = await r.json(); } catch (e) { j = null; }
+      var msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
+      if (r.status === 400 && tools.length && /web.?fetch/i.test(msg) && tools.some(function (t) { return t.name === 'web_fetch'; })) { tools = tools.filter(function (t) { return t.name !== 'web_fetch'; }); continue; }
+      if (r.status === 400 && tools.length && /web.?search|server tool|tool/i.test(msg)) { tools = []; noTools = true; continue; }
+      if (r.status === 401) { setTimeout(openSettings, 50); throw new Error('Claude did not accept the key. Check it in Settings.'); }
+      if (r.status === 429) throw new Error('Claude is rate limited right now. Wait a minute and try again; your inputs are saved.');
+      if (r.status >= 500) throw new Error('Claude had a server problem (' + r.status + '). Try again; your inputs are saved.');
+      throw new Error('Claude error: ' + msg);
+    }
+    data = await r.json();
+    (data.content || []).forEach(function (b) { blocks.push(b); if (b.type === 'text') texts.push(b.text); });
+    if (data.stop_reason === 'pause_turn' && pauses < 3) { pauses++; messages = messages.concat([{ role: 'assistant', content: data.content }]); continue; }
+    if (data.stop_reason === 'max_tokens' && !grew) { grew = true; maxT = Math.round(maxT * 1.6); blocks = []; texts = []; messages = [messages[0]]; pauses = 0; continue; }
+    break;
+  }
+  var last = window.AppModels.text ? window.AppModels.text(data) : texts.join('\n');
+  return { text: last, allText: texts.join('\n'), blocks: blocks, model: model, noTools: noTools, stop: data && data.stop_reason };
+}
+async function askJson(o) {
+  var res = await claude(o), obj = C.firstJson(res.text) || C.firstJson(res.allText);
+  if (!obj) {
+    var o2 = Object.assign({}, o, { tools: [], content: [{ type: 'text', text: (typeof o.content === 'string' ? o.content : '') + '\n\nYour previous answer was:\n' + res.allText.slice(0, 12000) + '\n\nReturn only the JSON object.' }] });
+    if (typeof o.content !== 'string') o2.content = o.content.concat([{ type: 'text', text: 'Your previous answer was:\n' + res.allText.slice(0, 12000) + '\n\nReturn only the JSON object.' }]);
+    var r2 = await claude(o2); obj = C.firstJson(r2.text) || C.firstJson(r2.allText);
+    if (!obj) throw new Error('Claude did not return usable data. Try again.');
+  }
+  res.obj = obj; return res;
+}
+function sourcesFrom(blocks) {
+  var out = [], seen = {};
+  function add(url, title) { if (!url || seen[url] || !/^https?:/.test(url)) return; seen[url] = 1; out.push({ title: String(title || url).slice(0, 160), url: url }); }
+  (blocks || []).forEach(function (b) {
+    if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(function (x) { if (x && x.type === 'web_search_result') add(x.url, x.title); });
+    if (b.type === 'web_fetch_tool_result' && b.content && b.content.url) add(b.content.url, b.content.content && b.content.content.title);
+    if (b.type === 'text' && Array.isArray(b.citations)) b.citations.forEach(function (c) { add(c.url, c.title || c.document_title); });
+  });
+  return out;
+}
+function tierOf(kind) { return kind === 'quick' ? 'sonnet' : (S.set.tier || 'sonnet'); }
+function jsonRule(schema) { return '\n\nReturn only one JSON object matching this schema, with no other text:\n' + schema; }
+async function zipPlace(zip) {
+  if (!/^\d{5}$/.test(zip || '')) return null;
+  S.meta.zips = S.meta.zips || {};
+  if (S.meta.zips[zip]) return S.meta.zips[zip];
+  var guess = /^6[67]/.test(zip) ? { city: '', region: 'Kansas', ks: true } : null;
+  try {
+    var r = await fetch('https://api.zippopotam.us/us/' + zip);
+    if (r.ok) { var j = await r.json(), p = j.places && j.places[0]; if (p) { var o = { city: p['place name'], region: p.state, ks: p['state abbreviation'] === 'KS' }; S.meta.zips[zip] = o; saveMeta(); return o; } }
+  } catch (e) { /* offline */ }
+  return guess;
+}
+function busy(key, on) { if (on) S.busy[key] = 1; else delete S.busy[key]; render(); }
+function fail(e) { toast(errText(e), e && e.noKey ? 6000 : 5000); }
+
+/* ---------- extract ---------- */
+var EXTRACT_SCHEMA = '{"vehicle":{"year":number,"make":"","model":"","trim":"","miles":number,"vin":"","exteriorColor":"","drivetrain":"","engine":"","options":[""],"titleStatus":"clean|rebuilt|salvage|unknown","owners":number|null,"accidents":"none reported|text|unknown","serviceRecords":"","fieldConfidence":{"field":0.0}},"askingPrice":number|null,"sellerType":"dealer|private","sellerName":"","dealerZip":"5 digits or empty","redFlags":[""]}';
+async function runExtract(c) {
+  var L = c.listing, text = (L.text || '').trim();
+  if (!text && !L.url) { toast('Paste the listing text first.'); return; }
+  var hints = C.preParse(text);
+  busy('extract' + c.uid, true);
+  try {
+    var res = await askJson({ tier: 'sonnet', maxTokens: 6000,
+      system: 'You read used car listings and pull out structured facts. Only use what the listing says; leave a field empty when it is not stated. fieldConfidence gives 0 to 1 for fields you inferred. redFlags lists concerns a buyer should ask about (title brands, accident history, "as is", missing VIN, price far below market, dealer add-ons, high miles for the year, commercial use, flood region).',
+      content: 'Listing URL: ' + (L.url || 'none') + '\nRegex hints (use when the text agrees): ' + JSON.stringify(hints) + '\n\nListing text:\n' + text.slice(0, 20000) + jsonRule(EXTRACT_SCHEMA) });
+    applyExtract(c, C.normalizeExtract(res.obj, hints));
+    toast('Details extracted. Check the tinted fields.');
+  } catch (e) { fail(e); }
+  finally { busy('extract' + c.uid, false); }
+}
+function applyExtract(c, ex) {
+  var L = c.listing;
+  L.extracted = ex.vehicle;
+  if (ex.askingPrice != null) L.askingPrice = ex.askingPrice;
+  L.sellerType = ex.sellerType; if (ex.sellerName) L.sellerName = ex.sellerName;
+  if (ex.dealerZip) L.dealerZip = ex.dealerZip;
+  L.redFlags = ex.redFlags; touchG(c, 'listing');
+  var t = C.carTitle(ex.vehicle);
+  if (t && (c.title === 'New car' || c.autoTitle)) { c.title = t; c.autoTitle = true; touchCar(c); }
+  if (!!c.otd.privateSale !== (ex.sellerType === 'private')) { c.otd.privateSale = ex.sellerType === 'private'; touchG(c, 'otd'); }
+  zipTax(c);
+  changed(true);
+}
+function zipTax(c) {
+  var z = c.listing.dealerZip || (c.otd.privateSale ? c.listing.buyerZip : '');
+  var tx = C.taxForZip(z), src = c.otd.taxRateSource || '';
+  var auto = !src || src === C.WICHITA.taxRateSource || /^ZIP \d{5}/.test(src) || /^Default/.test(src);
+  if (tx && auto && (c.otd.taxRate !== tx.rate || src !== tx.source)) { c.otd.taxRate = tx.rate; c.otd.taxRateSource = tx.source; touchG(c, 'otd'); }
+  else if (!tx && z && auto && !/^6[67]/.test(z)) { c.otd.taxRateSource = 'Default Wichita rate. ZIP ' + z + ' is outside the built-in table: tap Look up fees for this ZIP.'; touchG(c, 'otd'); }
+}
+function quickParse(c) {
+  var p = C.preParse(c.listing.text || '');
+  var v = c.listing.extracted || {};
+  if (p.year && !v.year) v.year = p.year; if (p.miles && !v.miles) v.miles = p.miles; if (p.vin && !v.vin) v.vin = p.vin;
+  c.listing.extracted = v;
+  if (p.price && !c.listing.askingPrice) c.listing.askingPrice = p.price;
+  if (p.zip && !c.listing.dealerZip) c.listing.dealerZip = p.zip;
+  touchG(c, 'listing'); zipTax(c); changed();
+  toast('Found ' + ['price', 'miles', 'vin', 'zip', 'year'].filter(function (k) { return p[k]; }).join(', ') || 'nothing obvious');
+}
+
+/* ---------- market research ---------- */
+var MARKET_SCHEMA = '{"fairLow":number,"fairMid":number,"fairHigh":number,"confidence":"High|Medium|Low","confidenceWhy":"one line","comps":[{"title":"","price":number,"miles":number,"distance":number|null,"url":"","source":"site name"}],"kbb":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":"page or article where you saw it"},"edmunds":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":""},"adjustments":[{"label":"","category":"Market","sign":1 or -1,"costLow":number,"costHigh":number,"evidence":""}],"notes":"short notes for the buyer","sources":[{"title":"","url":""}]}';
+async function runResearch(c) {
+  var v = c.listing.extracted || {}, title = C.carTitle(v) || c.title;
+  if (!title || title === 'New car') { toast('Add at least the year, make and model first.'); return; }
+  var zip = c.listing.buyerZip || (S.doc.profile && S.doc.profile.zip) || c.listing.dealerZip || '67202';
+  busy('research' + c.uid, true);
+  try {
+    var place = await zipPlace(zip), loc = { type: 'approximate', country: 'US' };
+    if (place && place.city) loc.city = place.city; if (place && place.region) loc.region = place.region; if (!place || place.ks) loc.timezone = 'America/Chicago';
+    var tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: +S.set.maxSearches || 6, user_location: loc }];
+    if (+S.set.maxFetches > 0) tools.push({ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: +S.set.maxFetches, max_content_tokens: 6000, citations: { enabled: true } });
+    var facts = { vehicle: v, askingPrice: c.listing.askingPrice, sellerType: c.listing.sellerType, sellerName: c.listing.sellerName, dealerZip: c.listing.dealerZip, listingUrl: c.listing.url || null, redFlags: c.listing.redFlags || [] };
+    var res = await askJson({ tier: tierOf('research'), maxTokens: 16000, analysis: true, tools: tools,
+      system: 'You are a used car pricing researcher helping a buyer negotiate. Today is ' + new Date().toDateString() + '. Search the web for comparable listings and published values, then estimate a fair dealer retail price range for this exact car. Be honest about uncertainty. KBB and Edmunds valuation tools usually need a browser, so record their figures only when you see them in page text or articles, and say where.',
+      content: 'Car: ' + title + '\nBuyer ZIP: ' + zip + (place && place.city ? ' (' + place.city + ', ' + place.region + ')' : '') + ', search radius about 150 miles.\nFacts from the listing: ' + JSON.stringify(facts) + (c.listing.url ? '\nThe listing itself is at ' + c.listing.url + ' (fetch it only if useful).' : '') +
+        '\n\nSteps:\n1. Find 4 to 10 comparable listings: same generation, trim within one level, miles within about 25 percent, preferring Cars.com, CarGurus, Autotrader, CarMax, Carvana and local dealer sites. Record title, price, miles, distance if shown, link and site.\n2. Note any KBB or Edmunds figures you find in text.\n3. Estimate fairLow, fairMid and fairHigh as a dealer retail VEHICLE price before tax and fees for this car.\n4. Propose signed adjustments for this car versus the comps (miles, options, accident or title history, CPO, condition notes in the listing). sign 1 adds value, -1 deducts; give a cost range.\n5. confidence: High with 6 or more close comps, Medium with 3 to 5 or a wide spread, Low with fewer or when inferred. One line why.' + jsonRule(MARKET_SCHEMA) });
+    var m = C.normalizeMarket(res.obj), srcs = sourcesFrom(res.blocks);
+    m.sources.forEach(function (s) { if (!srcs.some(function (x) { return x.url === s.url; })) srcs.push(s); });
+    m.comps.forEach(function (x) { if (x.url && !srcs.some(function (s) { return s.url === x.url; })) srcs.push({ title: x.title, url: x.url }); });
+    m.sources = srcs.slice(0, 30);
+    if (res.noTools) { m.confidence = 'Low'; m.confidenceWhy = 'Web search was not available, so this is from general knowledge. ' + (m.confidenceWhy || ''); }
+    applyMarket(c, m, res);
+    toast('Market range updated.');
+  } catch (e) { fail(e); }
+  finally { busy('research' + c.uid, false); }
+}
+function applyMarket(c, m, res) {
+  var M = c.market, man = M.manual || { fairLow: null, fairMid: null, fairHigh: null };
+  ['fairLow', 'fairMid', 'fairHigh', 'confidence', 'confidenceWhy', 'comps', 'kbb', 'edmunds', 'notes', 'sources'].forEach(function (k) { M[k] = m[k]; });
+  M.manual = man; M.researchedAt = now(); M.model = window.AppModels && window.AppModels.label ? window.AppModels.label(window.AppModels.tier ? window.AppModels.tier(res.model) : 'sonnet') : '';
+  M.noTools = !!res.noTools;
+  touchG(c, 'market');
+  live(c.ledger).forEach(function (it) { if (it.source === 'market' && it.status === 'pending') { it.deletedAt = now(); touchItem(c, it); } });
+  m.adjustments.forEach(function (a) { addLedger(c, Object.assign({ source: 'market' }, a)); });
+  if (!c.startTarget) { var n = nums(c); if (n.target) { c.startTarget = n.target; touchCar(c); } }
+  changed(true);
+}
+function addLedger(c, o) {
+  var t = now(), it = { uid: uid(), source: o.source || 'manual', label: o.label || 'Adjustment', category: o.category || '', sign: o.sign > 0 ? 1 : -1,
+    costLow: C.n(o.costLow), costHigh: C.n(o.costHigh), chosen: null, status: o.status || 'pending', safety: !!o.safety, evidence: o.evidence || '', createdAt: t, updatedAt: t, deletedAt: 0 };
+  c.ledger[it.uid] = it; c.updatedAt = t; return it;
+}
+
+/* ---------- fees lookup ---------- */
+var FEES_SCHEMA = '{"taxRate":number (percent, for example 7.5),"components":[{"name":"state|county|city|special","rate":number}],"tradeCredit":"how trade-ins affect tax there","docFeeTaxable":"yes/no and source","docFeeTypical":number|null,"titleFee":number|null,"registrationFee":number|null,"otherFees":number|null,"notes":"","sources":[{"title":"","url":""}],"confidence":"High|Medium|Low"}';
+async function runFees(c) {
+  var dz = c.listing.dealerZip, bz = c.listing.buyerZip || (S.doc.profile && S.doc.profile.zip) || '';
+  if (!/^\d{5}$/.test(dz || bz)) { toast('Enter the dealer ZIP first.'); return; }
+  busy('fees' + c.uid, true);
+  try {
+    var res = await askJson({ tier: 'sonnet', maxTokens: 10000, analysis: true, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }],
+      system: 'You look up vehicle sales tax and registration costs for a US ZIP code from official state and county sources. Today is ' + new Date().toDateString() + '.',
+      content: 'Dealer ZIP: ' + (dz || 'unknown') + '. Buyer home ZIP: ' + (bz || 'unknown') + '. Seller: ' + (c.otd.privateSale ? 'private party' : 'dealer') + '.\nFind the combined vehicle sales tax rate that applies to this purchase (and its components), whether a trade-in reduces the taxable amount, whether dealer doc fees are taxable and typical doc fees there, and title and registration estimates for a typical passenger car.' + jsonRule(FEES_SCHEMA) });
+    var f = C.normalizeFees(res.obj), srcs = sourcesFrom(res.blocks);
+    f.sources.forEach(function (s) { if (!srcs.some(function (x) { return x.url === s.url; })) srcs.push(s); });
+    f.sources = srcs.slice(0, 8); f.at = now(); f.zip = dz || bz;
+    c.feeLookup = f; touchCar(c);
+    if (f.taxRate != null) { c.otd.taxRate = f.taxRate; c.otd.taxRateSource = 'Looked up for ZIP ' + (dz || bz) + ' (' + f.confidence + ' confidence) ' + fmtDate(f.at); }
+    if (f.docFeeTypical != null && !c.otd.privateSale && c.otd.docFee === C.WICHITA.docFee && !/^67/.test(dz || '')) c.otd.docFee = f.docFeeTypical;
+    touchG(c, 'otd'); changed(true);
+    toast('Fees updated. Every value stays editable.');
+  } catch (e) { fail(e); }
+  finally { busy('fees' + c.uid, false); }
+}
+
+/* ---------- lot photos ---------- */
+var FIND_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","photo":number,"severity":"low|medium|high","costLow":number,"costHigh":number,"confidence":0.0,"note":""}],"checks":[{"item":"","status":"ok|concern|unknown","note":""}],"summary":""}';
+async function addPhotos(c, files) {
+  var n = 0;
+  for (var i = 0; i < files.length; i++) {
+    try {
+      var p = await fileToPhoto(files[i]), id = uid(), key = c.uid + ':' + id, t = now();
+      await DB.put('photos', key, p.blob).catch(function () {});
+      c.photos[id] = { uid: id, thumb: p.thumb, caption: '', takenAt: t, blobKey: key, updatedAt: t, deletedAt: 0 };
+      n++;
+    } catch (e) { toast(errText(e)); }
+  }
+  if (n) { if (c.stage === 'listing') { c.stage = 'lot'; } if (c.status === 'considering') c.status = 'visited'; touchCar(c); changed(); toast(plural(n, 'photo') + ' added'); }
+}
+async function runPhotos(c) {
+  var all = live(c.photos).filter(function (p) { return p.blobKey; }).sort(function (a, b) { return (b.takenAt || 0) - (a.takenAt || 0); });
+  var sel = all.filter(function (p) { return S.lotSel[p.uid]; });
+  var use = (sel.length ? sel : all).slice(0, 6);
+  if (!use.length) { toast('Add photos on this device first.'); return; }
+  busy('photos' + c.uid, true);
+  try {
+    var content = [];
+    for (var i = 0; i < use.length; i++) {
+      var b = await DB.get('photos', use[i].blobKey); if (!b) continue;
+      content.push({ type: 'text', text: 'Photo ' + (i + 1) + (use[i].caption ? ' (' + use[i].caption + ')' : '') });
+      content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(b) } });
+    }
+    if (!content.length) throw new Error('Those photos are not stored on this device.');
+    content.push({ type: 'text', text: 'Car: ' + c.title + (c.listing.extracted && c.listing.extracted.miles ? ', ' + c.listing.extracted.miles + ' miles' : '') + '.\nYou are helping a buyer inspect this used car on a dealer lot. Report only what is visible: tire wear and sidewall cracks, warning lights on the dash, mismatched or wavy panels, overspray, rust, curb rash, interior wear, fluid leaks. Say when a photo cannot show something. For each finding give a repair cost range for Wichita, Kansas (independent shop labor $120 to $160 an hour, aftermarket parts); use 0 for Info items. Also fill checks for: tires, dash lights, body panels, interior, under hood.' + jsonRule(FIND_SCHEMA) });
+    var res = await askJson({ tier: 'sonnet', maxTokens: 10000, analysis: true, content: content });
+    var f = C.normalizeFindings(res.obj), added = 0;
+    f.findings.forEach(function (x) {
+      if (x.category === 'Info' && !x.costHigh) return;
+      var ph = x.photo && use[x.photo - 1];
+      addLedger(c, { source: 'photo', label: x.label, category: x.category, sign: -1, costLow: x.costLow, costHigh: x.costHigh, safety: x.safety, evidence: (ph ? 'Photo ' + x.photo + '. ' : '') + (x.note || '') });
+      added++;
+    });
+    var t = now(); use.forEach(function (p) { p.analyzedAt = t; p.updatedAt = t; });
+    c.lotSummary = f.summary + (f.checks.length ? ' Checks: ' + f.checks.map(function (k) { return k.item + ' ' + k.status; }).join(', ') + '.' : '');
+    touchCar(c); S.lotSel = {}; changed(true);
+    toast(added ? plural(added, 'finding') + ' added for review' : 'No priced issues visible in those photos.');
+  } catch (e) { fail(e); }
+  finally { busy('photos' + c.uid, false); }
+}
+
+/* ---------- inspection ---------- */
+var PPI_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","urgency":"now|soon|monitor","costLow":number,"costHigh":number,"note":""}],"summary":"","dealBreakers":[""]}';
+async function runPpi(c) {
+  var files = Array.prototype.slice.call(($('#ppiFiles') || {}).files || []), text = (c.ppi.rawText || '').trim();
+  if (!text && !files.length) { toast('Paste the findings or attach the report first.'); return; }
+  busy('ppi' + c.uid, true);
+  try {
+    var content = [];
+    for (var i = 0; i < files.length && i < 6; i++) {
+      var f = files[i];
+      if (f.type === 'application/pdf') content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: await blobToB64(f) } });
+      else if (/^image\//.test(f.type)) { var p = await fileToPhoto(f); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(p.blob) } }); }
+    }
+    content.push({ type: 'text', text: 'Car: ' + c.title + '. Inspection shop: ' + (c.ppi.shop || 'unknown') + '.\n' + (text ? 'Inspection notes:\n' + text.slice(0, 20000) + '\n' : '') +
+      '\nTurn this pre-purchase inspection into findings a buyer can price. Categories: Safety (brakes failing, airbag, steering, structural, tires unsafe), Mechanical, Maintenance due, Cosmetic, Tires and brakes, Info (no cost). For each give a repair cost low and high for an independent shop in Wichita, Kansas (labor $120 to $160 an hour, aftermarket parts). dealBreakers lists anything that should make the buyer walk (frame damage, flood signs, major engine or transmission trouble).' + jsonRule(PPI_SCHEMA) });
+    var res = await askJson({ tier: tierOf('ppi'), maxTokens: 12000, analysis: true, content: content });
+    var F = C.normalizeFindings(res.obj), added = 0;
+    live(c.ledger).forEach(function (it) { if (it.source === 'ppi' && it.status === 'pending') { it.deletedAt = now(); touchItem(c, it); } });
+    F.findings.forEach(function (x) { if (x.category === 'Info' && !x.costHigh) return; addLedger(c, { source: 'ppi', label: x.label, category: x.category, sign: -1, costLow: x.costLow, costHigh: x.costHigh, safety: x.safety, evidence: [x.urgency, x.note].filter(Boolean).join('. ') }); added++; });
+    c.ppi.summary = F.summary; c.ppi.dealBreakers = F.dealBreakers; c.ppi.analyzedAt = now(); touchG(c, 'ppi');
+    c.stage = 'inspection'; if (['considering', 'visited'].indexOf(c.status) >= 0) c.status = 'inspected'; touchCar(c);
+    changed(true);
+    toast(plural(added, 'finding') + ' ready to review');
+  } catch (e) { fail(e); }
+  finally { busy('ppi' + c.uid, false); }
+}
+
+/* ---------- coach ---------- */
+var COACH_SCHEMA = '{"summary":"","timeline":[{"when":"","speaker":"","point":""}],"quotes":[{"what":"","amount":number,"otdOrPrice":"OTD|Price|Payment","said":"short quote"}],"fees":[""],"addOns":[""],"promises":[""],"tactics":[""],"leverage":[""],"nextMove":{"counterOtd":number,"script":["exact words to say"],"questions":[""],"walkWhen":""},"dealerQuote":{"lines":{"price":number,"docFee":number,"addOns":[{"label":"","amount":number}],"serviceContract":number,"gap":number,"dealerDiscount":number,"mfrRebate":number,"tradeAllowance":number,"taxRate":number},"quotedOtd":number,"notes":""} or null}';
+async function runCoach(c, t) {
+  if (!(t.transcript || '').trim()) { toast('This talk has no transcript yet. Edit it and paste or type what was said.'); return; }
+  busy('coach' + t.uid, true);
+  try {
+    var n = nums(c), led = live(c.ledger).filter(function (x) { return x.status === 'accepted'; }).map(function (x) { return { label: x.label, amount: (x.sign > 0 ? '+' : '-') + C.chosen(x), source: x.source, evidence: x.evidence }; });
+    var prior = live(c.talks).filter(function (x) { return x.uid !== t.uid && x.analysis && x.analysis.summary; }).map(function (x) { return fmtDate(x.at) + ': ' + x.analysis.summary; });
+    var o = C.otd(Object.assign({}, c.otd, { price: c.otd.price != null && c.otd.price !== '' ? c.otd.price : n.target && n.target.price }));
+    var ctx = { car: c.title, asking: c.listing.askingPrice, fairRange: [n.pr.fairLow, n.pr.fairMid, n.pr.fairHigh], confidence: n.pr.confidence,
+      opening: n.opening, target: n.target, walkAway: n.walkAway, acceptedAdjustments: led, compsUnderAsking: (c.market.comps || []).filter(function (x) { return x.price && c.listing.askingPrice && x.price < c.listing.askingPrice; }).length,
+      otdSheet: { docFee: c.otd.docFee, taxRate: c.otd.taxRate, tagOffice: o.tagOfficeTotal, addOns: c.otd.addOns }, buyerHasOutsideFinancing: !!(S.doc.profile && S.doc.profile.prequal) || true, priorTalks: prior };
+    var res = await askJson({ tier: tierOf('coach'), maxTokens: 12000, analysis: true,
+      system: 'You are a calm, honest car buying negotiation coach. The buyer negotiates in out the door (OTD) dollars only, has pre-approved financing, and will not discuss monthly payments. Use only what the transcript says; do not invent quotes. Spot tactics such as payment focus, four-square worksheets, today-only pressure, trade lowballs, mandatory add-ons and stalling. Suggest a counter OTD between the buyer\'s Opening and Walk-away OTD, scripts in plain respectful words, and when to walk away. Fill dealerQuote only when the dealer stated specific numbers.',
+      content: 'Buyer context (numbers computed by the app): ' + JSON.stringify(ctx) + '\n\nConversation (' + (t.place || 'dealer') + ', ' + fmtDate(t.at) + ', people: ' + (t.people || 'unknown') + '):\n' + t.transcript.slice(0, 40000) + jsonRule(COACH_SCHEMA) });
+    t.analysis = C.normalizeCoach(res.obj); t.analyzedAt = now(); t.quoteSaved = false; touchItem(c, t);
+    if (c.status !== 'bought' && c.status !== 'passed' && t.analysis.quotes.length) { c.status = 'offer'; touchCar(c); }
+    changed(true);
+  } catch (e) { fail(e); }
+  finally { busy('coach' + t.uid, false); }
+}
+
+/* ---------- recording ---------- */
+function talkSheet(c, t) {
+  var isNew = !t; t = t || { uid: uid(), at: now(), place: '', people: '', transcript: '', source: 'typed' };
+  var sh = openSheet(isNew ? 'Paste or type a talk' : 'Edit talk',
+    '<div class="grid2"><div><label class="lbl" for="tkPlace">Where</label><input type="text" id="tkPlace" value="' + esc(t.place) + '" placeholder="Dealer lot, phone, text"></div><div><label class="lbl" for="tkPeople">Who</label><input type="text" id="tkPeople" value="' + esc(t.people) + '" placeholder="Salesperson, manager"></div></div>' +
+    '<label class="lbl" for="tkText">What was said</label><textarea id="tkText" rows="12" placeholder="Paste a transcript (iPhone Voice Memos can make one), text messages or emails, or type your own notes.">' + esc(t.transcript) + '</textarea>',
+    '<button class="btn primary" data-ok>Save</button>' + (isNew ? '<button class="btn" data-okc>Save and coach</button>' : '') + '<button class="btn" data-close>Cancel</button>');
+  function save(coach) {
+    t.place = $('#tkPlace', sh.el).value.trim(); t.people = $('#tkPeople', sh.el).value.trim(); t.transcript = $('#tkText', sh.el).value;
+    if (isNew) t.source = 'pasted';
+    c.talks[t.uid] = t; touchItem(c, t); sh.close(); changed();
+    if (coach) runCoach(c, t);
+  }
+  $('[data-ok]', sh.el).onclick = function () { save(false); };
+  if (isNew) $('[data-okc]', sh.el).onclick = function () { save(true); };
+}
+function startRecording(c) {
+  if (!S.set.consentSeen) {
+    var cs = openSheet('Before you record', '<p>Kansas is a one-party consent state: you may record a conversation you are taking part in. Other states may require everyone\'s consent, so check the law before recording elsewhere.</p><p class="small muted">Audio stays on this device only and never syncs. The transcript text syncs with the car.</p>', '<button class="btn primary" data-go>I understand, record</button><button class="btn" data-close>Cancel</button>');
+    $('[data-go]', cs.el).onclick = function () { S.set.consentSeen = true; saveSet(); cs.close(); startRecording(c); };
+    return;
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var t = { uid: uid(), at: now(), place: 'Dealer lot', people: '', transcript: '', source: SR ? 'live' : 'typed' };
+  var sh = openSheet('Recording', '<div class="rec"><span class="recdot"></span><b id="recTime">0:00</b><span class="small muted" id="recMsg">Starting microphone...</span></div>' +
+    '<label class="lbl" for="recText">Transcript' + (SR ? ' (live, edit any time)' : '') + '</label><textarea id="recText" rows="10" placeholder="' + (SR ? 'Words appear here as people talk.' : 'Live transcription is not available in this browser. The audio is still recorded on this device. Type key points here, or paste a Voice Memos transcript later.') + '"></textarea><div class="small muted" id="recInterim"></div>' +
+    '<div class="grid2"><div><label class="lbl" for="recPlace">Where</label><input type="text" id="recPlace" value="Dealer lot"></div><div><label class="lbl" for="recPeople">Who</label><input type="text" id="recPeople" placeholder="Salesperson, manager"></div></div>',
+    '<button class="btn primary" data-stop>Stop and save</button><button class="btn" data-stopc>Stop, save and coach</button><button class="btn danger" data-cancel>Discard</button>', { sticky: true });
+  var stream = null, rec = null, chunks = [], recog = null, start = now(), tick = null, stopped = false, mime = '';
+  var ta = $('#recText', sh.el), interim = $('#recInterim', sh.el), msg = $('#recMsg', sh.el);
+  tick = setInterval(function () { var s = Math.floor((now() - start) / 1000); $('#recTime', sh.el).textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, 500);
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      if (stopped) { s.getTracks().forEach(function (x) { x.stop(); }); return; }
+      stream = s;
+      mime = ['audio/webm', 'audio/mp4', 'audio/ogg'].filter(function (m) { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } })[0] || '';
+      try { rec = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s); } catch (e) { rec = new MediaRecorder(s); }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.start(1000); msg.textContent = 'Recording audio on this device.';
+    }).catch(function (e) { msg.textContent = 'Microphone unavailable (' + (e && e.name || 'blocked') + '). You can still type notes.'; });
+  } else msg.textContent = 'Audio recording is not supported here. Type notes instead.';
+  if (SR) {
+    try {
+      recog = new SR(); recog.continuous = true; recog.interimResults = true; recog.lang = 'en-US';
+      recog.onresult = function (e) {
+        var fin = '', mid = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else mid += e.results[i][0].transcript; }
+        if (fin) ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + fin.trim();
+        interim.textContent = mid;
+      };
+      recog.onend = function () { if (!stopped) { try { recog.start(); } catch (e) { /* ignore */ } } };
+      recog.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { msg.textContent = 'Speech recognition was blocked; audio still records. Type key points.'; recog = null; } };
+      recog.start();
+    } catch (e) { recog = null; }
+  }
+  function stopAll() {
+    stopped = true; clearInterval(tick);
+    try { if (recog) recog.stop(); } catch (e) { /* ignore */ }
+    return new Promise(function (res) {
+      if (rec && rec.state !== 'inactive') { rec.onstop = function () { res(); }; try { rec.stop(); } catch (e) { res(); } } else res();
+    }).then(function () { if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); });
+  }
+  function finish(coach) {
+    stopAll().then(function () {
+      t.transcript = ta.value.trim(); t.place = $('#recPlace', sh.el).value.trim(); t.people = $('#recPeople', sh.el).value.trim(); t.durationSec = Math.round((now() - start) / 1000);
+      var done = function () { c.talks[t.uid] = t; touchItem(c, t); sh.close(); changed(); if (coach) runCoach(c, t); };
+      if (chunks.length) { var blob = new Blob(chunks, { type: mime || chunks[0].type || 'audio/webm' }), key = c.uid + ':' + t.uid; DB.put('audio', key, blob).then(function () { t.audioKey = key; done(); }, done); }
+      else done();
+    });
+  }
+  $('[data-stop]', sh.el).onclick = function () { finish(false); };
+  $('[data-stopc]', sh.el).onclick = function () { finish(true); };
+  $('[data-cancel]', sh.el).onclick = function () { askConfirm('Discard this recording and transcript?', 'Discard', true).then(function (ok) { if (ok) { stopAll(); sh.close(); } }); };
+  sh.onclose = function () { if (!stopped) stopAll(); };
+}
+
+/* ---------- add car ---------- */
+function openAddCar() {
+  var sh = openSheet('Add a car', '<label class="lbl" for="acUrl">Listing link (optional)</label><input type="url" id="acUrl" placeholder="https://...">' +
+    '<label class="lbl" for="acText">Listing text</label><textarea id="acText" rows="9" autofocus placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here."></textarea>' +
+    '<p class="small muted">Tip: on a phone, open the listing, select all text on the page, copy, and paste here.</p>',
+    '<button class="btn primary" data-ai>' + ICON.spark + ' Save and extract</button><button class="btn" data-plain>Save without AI</button><button class="btn" data-close>Cancel</button>');
+  function create(ai) {
+    var c = newCar(); c.listing.url = $('#acUrl', sh.el).value.trim(); c.listing.text = $('#acText', sh.el).value;
+    var p = C.preParse(c.listing.text);
+    c.listing.extracted = { year: p.year, miles: p.miles, vin: p.vin, make: '', model: '', trim: '' };
+    c.listing.askingPrice = p.price; c.listing.dealerZip = p.zip; c.autoTitle = true;
+    var first = (c.listing.text.split(/\n/).filter(function (l) { return l.trim(); })[0] || '').replace(/\$[\d,]+.*$/, '').trim().slice(0, 60);
+    if (first) c.title = first; else if (p.year) c.title = p.year + ' car';
+    S.doc.cars[c.uid] = c; zipTax(c); sh.close(); changed(true);
+    go(c.uid, 'listing');
+    if (ai && (c.listing.text.trim() || c.listing.url)) runExtract(c);
+  }
+  $('[data-ai]', sh.el).onclick = function () { create(true); };
+  $('[data-plain]', sh.el).onclick = function () { create(false); };
+}
+
+/* ---------- binding ---------- */
+var GROUPS = ['listing', 'market', 'otd', 'ppi'];
+function parseVal(el) {
+  var ty = el.getAttribute('data-type');
+  if (ty === 'bool') return !!el.checked;
+  if (ty === 'num') { var v = C.num(el.value); if (v == null) return el.getAttribute('data-null') || /^(listing|market)\./.test(el.getAttribute('data-bind')) ? null : 0; return v; }
+  return el.value;
+}
+function setBind(c, path, val) {
+  var parts = path.split('.'), g = parts[0];
+  if (GROUPS.indexOf(g) >= 0) {
+    var o = c[g];
+    for (var i = 1; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+    o[parts[parts.length - 1]] = val; touchG(c, g);
+    if (/^listing\.extracted\.(year|make|model|trim)$/.test(path) && c.autoTitle) { var t = C.carTitle(c.listing.extracted); if (t) { c.title = t; touchCar(c); } }
+    if (path === 'listing.dealerZip' || path === 'listing.buyerZip' || path === 'otd.privateSale') zipTax(c);
+    if (path === 'listing.sellerType') { c.otd.privateSale = val === 'private'; touchG(c, 'otd'); zipTax(c); }
+    if (path === 'otd.taxRate') { c.otd.taxRateSource = 'Entered by you'; }
+  } else { c[g] = val; touchCar(c); }
+}
+function liveUpdateOtdTarget() {
+  var c = car(), el = $('#hitOtd'), out = $('#hitOut'); if (!c || !el || !out) return;
+  var v = C.num(el.value), n = nums(c), used = C.clone(c.otd); if (used.price == null || used.price === '') used.price = n.target ? n.target.price : 0;
+  out.textContent = v == null ? '--' : money(C.maxPriceForOtd(v, used));
+}
+
+/* ---------- events ---------- */
+function act(b) {
+  var a = b.getAttribute('data-act'), c = car(), u = b.getAttribute('data-uid');
+  var li = b.closest('[data-li]'), it = li && c ? c.ledger[li.getAttribute('data-li')] : null;
+  switch (a) {
+    case 'addCar': openAddCar(); break;
+    case 'openCar': go(u); break;
+    case 'garage': go(null); break;
+    case 'tab': go(c.uid, b.getAttribute('data-tab')); break;
+    case 'rename': renameCar(c); break;
+    case 'stage': c.stage = b.getAttribute('data-v'); touchCar(c); changed(); break;
+    case 'liStatus': it.status = b.getAttribute('data-v'); touchItem(c, it); changed(); break;
+    case 'liSign': it.sign = +it.sign > 0 ? -1 : 1; touchItem(c, it); changed(); break;
+    case 'liDel': it.deletedAt = now(); touchItem(c, it); changed(); break;
+    case 'addItem': openAddItem(c, b.getAttribute('data-src') || 'manual'); break;
+    case 'share': copyText(C.shareText(c), 'Summary copied'); break;
+    case 'finance': openFinance(c && c.uid); break;
+    case 'delCar': askConfirm('Delete ' + c.title + ' and everything saved for it? Synced devices will remove it too.', 'Delete', true).then(function (ok) {
+      if (!ok) return; var id = c.uid;
+      live(c.photos).forEach(function (p) { if (p.blobKey) DB.del('photos', p.blobKey); }); live(c.talks).forEach(function (t) { if (t.audioKey) DB.del('audio', t.audioKey); });
+      delete S.doc.cars[id]; S.doc.tombs[id] = now(); changed(true); go(null);
+    }); break;
+    case 'extract': runExtract(c); break;
+    case 'quickParse': quickParse(c); break;
+    case 'research': runResearch(c); break;
+    case 'analyzePhotos': runPhotos(c); break;
+    case 'viewPhoto': viewPhoto(c, c.photos[u]); break;
+    case 'check': c.checks = c.checks || {}; var i = b.getAttribute('data-i'), v = b.getAttribute('data-v'); c.checks[i] = c.checks[i] === v ? 'unknown' : v; touchCar(c); changed(); break;
+    case 'addNote': var tx = ($('#noteIn') || {}).value || ''; if (!tx.trim()) { toast('Type a note first.'); return; } var nid = uid(); c.notes[nid] = { uid: nid, text: tx.trim(), at: now(), updatedAt: now(), deletedAt: 0 }; c.updatedAt = now(); changed(); break;
+    case 'delNote': var nt = c.notes[u]; nt.deletedAt = now(); touchItem(c, nt); changed(); break;
+    case 'analyzePpi': runPpi(c); break;
+    case 'record': startRecording(c); break;
+    case 'pasteTalk': talkSheet(c, null); break;
+    case 'editTalk': talkSheet(c, c.talks[u]); break;
+    case 'delTalk': askConfirm('Delete this talk and its coaching?', 'Delete', true).then(function (ok) { if (!ok) return; var t = c.talks[u]; if (t.audioKey) DB.del('audio', t.audioKey); delete t.audioKey; t.deletedAt = now(); touchItem(c, t); changed(); }); break;
+    case 'playTalk': var t2 = c.talks[u]; DB.get('audio', t2.audioKey).then(function (bl) { var box = $('#audio-' + u); if (!bl) { toast('The audio is not on this device.'); return; } box.innerHTML = '<audio controls autoplay style="width:100%;margin-top:.4rem" src="' + URL.createObjectURL(bl) + '"></audio>'; }); break;
+    case 'coach': runCoach(c, c.talks[u]); break;
+    case 'saveQuote': var t3 = c.talks[u], q = t3.analysis && t3.analysis.dealerQuote; if (!q) return; var qid = uid(); c.quotes[qid] = { uid: qid, at: t3.at, from: 'talk', lines: q.lines, quotedOtd: q.quotedOtd, notes: q.notes, updatedAt: now(), deletedAt: 0 }; t3.quoteSaved = true; touchItem(c, t3); changed(); toast('Quote saved. See it on the OTD sheet.'); break;
+    case 'addQuote': openQuote(c); break;
+    case 'delQuote': var qq = c.quotes[u]; qq.deletedAt = now(); touchItem(c, qq); changed(); break;
+    case 'usePrice': var w = b.getAttribute('data-v'), n = nums(c); c.otd.price = w === 'asking' ? c.listing.askingPrice : n[w] ? n[w].price : null; touchG(c, 'otd'); changed(); break;
+    case 'addAddon': c.otd.addOns = (c.otd.addOns || []).concat([{ uid: uid(), label: '', amount: 0, taxable: true, wanted: true }]); touchG(c, 'otd'); changed(); break;
+    case 'delAddon': c.otd.addOns.splice(+b.getAttribute('data-i'), 1); touchG(c, 'otd'); changed(); break;
+    case 'addOther': c.otd.otherFees = (c.otd.otherFees || []).concat([{ label: '', amount: 0, taxable: false }]); touchG(c, 'otd'); changed(); break;
+    case 'delOther': c.otd.otherFees.splice(+b.getAttribute('data-i'), 1); touchG(c, 'otd'); changed(); break;
+    case 'lookupFees': runFees(c); break;
+    case 'resetWichita': var d = profileDefaults(); ['docFee', 'taxRate', 'taxRateSource', 'titleFee', 'modernizationFee', 'facilityFee', 'registrationFee'].forEach(function (k) { c.otd[k] = d[k]; }); touchG(c, 'otd'); changed(); toast('Defaults restored.'); break;
+    case 'copyRequest': copyText(C.otdRequest(c), 'Request copied. Paste it into a text or email to the dealer.'); break;
+    case 'printOtd': window.print(); break;
+  }
+}
+$('#view').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (b.tagName === 'A') e.preventDefault();
+  act(b);
+});
+$('#view').addEventListener('change', function (e) {
+  var el = e.target, c = car();
+  if (el.id === 'gSort') { S.sort = el.value; render(); return; }
+  if (el.id === 'gFilter') { S.filter = el.value; render(); return; }
+  if (el.id === 'photoIn') { var fl = Array.prototype.slice.call(el.files || []); el.value = ''; if (fl.length) addPhotos(c, fl); return; }
+  if (el.id === 'hitOtd') { c.hitOtd = C.num(el.value); touchCar(c); persist(); if (window.Sync) Sync.dirty(); return; }
+  if (el.hasAttribute('data-sel')) { var su = el.getAttribute('data-sel'); if (el.checked) S.lotSel[su] = 1; else delete S.lotSel[su]; render(); return; }
+  if (!c) return;
+  if (el.hasAttribute('data-bind')) { setBind(c, el.getAttribute('data-bind'), parseVal(el)); changed(); return; }
+  if (el.hasAttribute('data-li-f')) { var it = c.ledger[el.closest('[data-li]').getAttribute('data-li')]; var v = C.num(el.value); it.chosen = v == null ? null : Math.abs(v); touchItem(c, it); changed(); return; }
+  var ai = el.getAttribute('data-addon'), oi = el.getAttribute('data-other');
+  if (ai != null || oi != null) {
+    var arr = ai != null ? c.otd.addOns : c.otd.otherFees, row = arr[+(ai != null ? ai : oi)], k = el.getAttribute('data-k');
+    row[k] = el.type === 'checkbox' ? el.checked : k === 'amount' ? (C.num(el.value) || 0) : el.value;
+    touchG(c, 'otd'); changed();
+  }
+});
+$('#view').addEventListener('input', function (e) { if (e.target.id === 'hitOtd') liveUpdateOtdTarget(); });
+$('#gearBtn').addEventListener('click', function () { openSettings(); });
+$('#cmpBtn').addEventListener('click', function () { openCompare(); });
+$('#syncBtn').addEventListener('click', function () { toast(Sync.describe(), 5000); if (Sync.state() !== 'off') Sync.run(); });
+
+function renameCar(c) {
+  var sh = openSheet('Rename', '<label class="lbl" for="rnT">Name</label><input type="text" id="rnT" value="' + esc(c.title) + '" autofocus>', '<button class="btn primary" data-ok>Save</button><button class="btn" data-close>Cancel</button>');
+  $('[data-ok]', sh.el).onclick = function () { var v = $('#rnT', sh.el).value.trim(); if (v) { c.title = v; c.autoTitle = false; touchCar(c); } sh.close(); changed(); };
+}
+function openAddItem(c, src) {
+  var sh = openSheet('Add adjustment', '<label class="lbl" for="aiL">What</label><input type="text" id="aiL" autofocus placeholder="Worn rear tires, needs brakes, low miles, premium package...">' +
+    '<div class="grid2"><div><label class="lbl" for="aiLo">Cost low</label><input type="text" inputmode="decimal" id="aiLo"></div><div><label class="lbl" for="aiHi">Cost high</label><input type="text" inputmode="decimal" id="aiHi"></div></div>' +
+    '<div class="grid2"><div><label class="lbl" for="aiCat">Category</label><select id="aiCat">' + opts(C.CATS.concat(['Market', 'Other']), src === 'manual' ? 'Other' : 'Mechanical') + '</select></div><div><label class="lbl" for="aiSign">Effect</label><select id="aiSign">' + opts([{ v: '-1', l: 'Deducts from price' }, { v: '1', l: 'Adds value' }], '-1') + '</select></div></div>',
+    '<button class="btn primary" data-ok>Add and accept</button><button class="btn" data-close>Cancel</button>');
+  $('[data-ok]', sh.el).onclick = function () {
+    var l = $('#aiL', sh.el).value.trim(), lo = C.num($('#aiLo', sh.el).value), hi = C.num($('#aiHi', sh.el).value);
+    if (!l) { toast('Describe the item.'); return; }
+    if (lo == null && hi == null) { toast('Enter a cost.'); return; }
+    var cat = $('#aiCat', sh.el).value;
+    addLedger(c, { source: src, label: l, category: cat, sign: +$('#aiSign', sh.el).value, costLow: lo == null ? hi : lo, costHigh: hi == null ? lo : hi, status: 'accepted', safety: cat === 'Safety' });
+    sh.close(); changed();
+  };
+}
+function openQuote(c) {
+  var keys = [['price', 'Vehicle price'], ['docFee', 'Doc fee'], ['serviceContract', 'Service contract'], ['gap', 'GAP'], ['dealerDiscount', 'Dealer discount'], ['mfrRebate', 'Rebate'], ['tradeAllowance', 'Trade allowance'], ['taxRate', 'Tax rate %']];
+  var sh = openSheet('Enter a dealer quote', '<p class="small muted">Copy the numbers from the buyer\'s order. Leave anything blank that is not listed.</p><div class="grid2">' + keys.map(function (k) { return '<div><label class="lbl" for="q-' + k[0] + '">' + k[1] + '</label><input type="text" inputmode="decimal" id="q-' + k[0] + '"></div>'; }).join('') + '</div>' +
+    '<label class="lbl" for="q-addons">Add-ons (one per line: name, amount)</label><textarea id="q-addons" rows="3" placeholder="Window tint, 399"></textarea>' +
+    '<div class="grid2"><div><label class="lbl" for="q-otd">Their out the door total</label><input type="text" inputmode="decimal" id="q-otd"></div><div><label class="lbl" for="q-notes">Notes</label><input type="text" id="q-notes"></div></div>',
+    '<button class="btn primary" data-ok>Save quote</button><button class="btn" data-close>Cancel</button>');
+  $('[data-ok]', sh.el).onclick = function () {
+    var lines = {};
+    keys.forEach(function (k) { var v = C.num($('#q-' + k[0], sh.el).value); if (v != null) lines[k[0]] = v; });
+    var ad = $('#q-addons', sh.el).value.split(/\n/).map(function (l) { var m = /^(.*?)[,\t]\s*\$?([\d,.]+)\s*$/.exec(l.trim()); return m ? { label: m[1].trim(), amount: C.num(m[2]) } : null; }).filter(Boolean);
+    if (ad.length) lines.addOns = ad;
+    var id = uid(); c.quotes[id] = { uid: id, at: now(), from: 'manual', lines: lines, quotedOtd: C.num($('#q-otd', sh.el).value), notes: $('#q-notes', sh.el).value.trim(), updatedAt: now(), deletedAt: 0 };
+    c.updatedAt = now(); sh.close(); changed();
+  };
+}
+function viewPhoto(c, p) {
+  if (!p) return;
+  var sh = openSheet('Photo', '<img id="pvImg" alt="" src="' + (p.thumb || '') + '" style="width:100%;border-radius:10px;background:var(--soft)">' + (p.blobKey ? '' : '<p class="small muted">The full photo is on the device that took it. Only this thumbnail syncs.</p>') +
+    '<label class="lbl" for="pvCap">Caption</label><input type="text" id="pvCap" value="' + esc(p.caption) + '" placeholder="Front left tire, dash at idle...">',
+    '<button class="btn primary" data-ok>Save</button><button class="btn" data-close>Close</button><span class="grow"></span><button class="btn danger" data-del>Delete photo</button>');
+  if (p.blobKey) blobUrl('photos', p.blobKey).then(function (u) { if (u) $('#pvImg', sh.el).src = u; });
+  $('[data-ok]', sh.el).onclick = function () { p.caption = $('#pvCap', sh.el).value.trim(); touchItem(c, p); sh.close(); changed(); };
+  $('[data-del]', sh.el).onclick = function () { if (p.blobKey) DB.del('photos', p.blobKey); delete p.blobKey; p.thumb = ''; p.deletedAt = now(); touchItem(c, p); sh.close(); changed(); };
+}
+
+/* ---------- settings ---------- */
+function openSettings() {
+  var P = S.doc.profile, d = profileDefaults(), pq = P.prequal || {};
+  var sh = openSheet('Settings',
+    '<div class="sec"><h3>Claude</h3><div id="keyMount"></div><label class="lbl" for="stTier">Model for research, inspection and coaching</label><select id="stTier">' +
+    '<option value="sonnet" data-model-tier="sonnet" data-note="balanced"' + (S.set.tier !== 'opus' ? ' selected' : '') + '>Sonnet</option><option value="opus" data-model-tier="opus" data-note="sharpest, costs more"' + (S.set.tier === 'opus' ? ' selected' : '') + '>Opus</option></select>' +
+    '<div class="grid2"><div><label class="lbl" for="stSearch">Max web searches per research</label><input type="number" id="stSearch" min="1" max="10" value="' + esc(S.set.maxSearches) + '"></div><div><label class="lbl" for="stFetch">Max page reads per research</label><input type="number" id="stFetch" min="0" max="8" value="' + esc(S.set.maxFetches) + '"></div></div>' +
+    '<p class="small muted">Web searches cost $10 per 1,000 plus tokens; page reads cost tokens only.</p></div>' +
+    '<div class="sec"><h3>Home and defaults</h3><div class="grid2"><div><label class="lbl" for="stZip">Home ZIP</label><input type="text" id="stZip" inputmode="numeric" value="' + esc(P.zip || '') + '" placeholder="67202"></div><div><label class="lbl" for="stDoc">Default doc fee</label><input type="text" id="stDoc" inputmode="decimal" value="' + esc(d.docFee) + '"></div>' +
+    '<div><label class="lbl" for="stTax">Default tax rate %</label><input type="text" id="stTax" inputmode="decimal" value="' + esc(d.taxRate) + '"></div><div><label class="lbl" for="stReg">Registration estimate</label><input type="text" id="stReg" inputmode="decimal" value="' + esc(d.registrationFee) + '"></div>' +
+    '<div><label class="lbl" for="stTitle">Title and tag</label><input type="text" id="stTitle" inputmode="decimal" value="' + esc(d.titleFee) + '"></div><div><label class="lbl" for="stMod">Modernization + facility</label><input type="text" id="stMod" inputmode="decimal" value="' + esc(C.n(d.modernizationFee) + C.n(d.facilityFee)) + '" disabled title="Fixed county fees: $4 modernization and $5 facility"></div></div>' +
+    '<div class="row" style="margin-top:.4rem"><button class="btn small" id="stWichita">Reset to Wichita</button><span class="small muted">New cars start with these values.</span></div></div>' +
+    '<div class="sec"><h3>Pre-qualified loan</h3><div class="grid3"><div><label class="lbl" for="pqL">Lender</label><input type="text" id="pqL" value="' + esc(pq.lender || '') + '" placeholder="Credit union"></div><div><label class="lbl" for="pqA">APR %</label><input type="text" id="pqA" inputmode="decimal" value="' + esc(pq.apr == null ? '' : pq.apr) + '"></div><div><label class="lbl" for="pqT">Months</label><input type="text" id="pqT" inputmode="numeric" value="' + esc(pq.termMonths == null ? '' : pq.termMonths) + '"></div></div><p class="small muted">The finance comparison starts with this as its first column.</p></div>' +
+    '<div class="sec"><h3>Sync across devices</h3><p class="small muted">Uses the shared AppADay Sync web app. Use the passphrase made for Car Deal (Script Property SYNC_PASSPHRASE_219) or the master passphrase.</p>' +
+    '<label class="lbl" for="stUrl">Sync URL</label><div class="row"><input type="url" id="stUrl" value="' + esc(S.set.syncUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" style="flex:1"><button class="btn" id="stScan">Scan QR</button></div>' +
+    '<label class="lbl" for="stPass">Passphrase</label><input type="password" id="stPass" value="' + esc(S.set.syncPass) + '" autocomplete="off">' +
+    '<div class="row" style="margin-top:.5rem"><button class="btn primary" id="stSync">Save and sync now</button><button class="btn" id="stJoin">Show join QR</button></div><p class="small muted" id="stSyncMsg">' + esc(Sync.describe()) + '</p>' +
+    '<p class="small muted">Syncs cars, numbers, notes, transcripts and small photo thumbnails. Full photos and audio stay on the device that made them.</p></div>' +
+    '<div class="sec"><h3>Storage and backup</h3><p class="small" id="stStore">Checking storage...</p><div class="row"><button class="btn" id="stExport">Export JSON</button><label class="btn">Import JSON<input type="file" id="stImport" accept="application/json,.json" class="hide"></label><button class="btn danger" id="stAudio">Delete all recordings on this device</button></div></div>',
+    '<button class="btn primary" data-close>Done</button>');
+  var el = sh.el;
+  if (window.AppKeys && window.AppKeys.mountSettings) window.AppKeys.mountSettings($('#keyMount', el)); else $('#keyMount', el).innerHTML = '<p class="small muted">The key ring did not load. Reload with a connection.</p>';
+  if (window.AppModels && window.AppModels.fill) try { window.AppModels.fill(el); } catch (e) { /* ignore */ }
+  function saveProfile() {
+    var p = S.doc.profile; p.zip = ($('#stZip', el).value.match(/\d{5}/) || [''])[0];
+    p.defaults = { docFee: C.num($('#stDoc', el).value), taxRate: C.num($('#stTax', el).value), registrationFee: C.num($('#stReg', el).value), titleFee: C.num($('#stTitle', el).value), modernizationFee: 4, facilityFee: 5 };
+    if (p.defaults.taxRate !== C.WICHITA.taxRate) p.defaults.taxRateSource = 'Your default rate from Settings';
+    var a = C.num($('#pqA', el).value), t = C.num($('#pqT', el).value), l = $('#pqL', el).value.trim();
+    p.prequal = (a != null || t != null || l) ? { lender: l || 'Pre-qualified', apr: a || 0, termMonths: t || 60, down: (p.prequal && p.prequal.down) || 0, fees: (p.prequal && p.prequal.fees) || 0 } : null;
+    p.updatedAt = now(); changed(true);
+  }
+  el.addEventListener('change', function (e) {
+    var id = e.target.id;
+    if (id === 'stTier') { S.set.tier = e.target.value; saveSet(); }
+    else if (id === 'stSearch') { S.set.maxSearches = Math.max(1, Math.min(10, +e.target.value || 6)); saveSet(); }
+    else if (id === 'stFetch') { S.set.maxFetches = Math.max(0, Math.min(8, +e.target.value || 0)); saveSet(); }
+    else if (['stZip', 'stDoc', 'stTax', 'stReg', 'stTitle', 'pqL', 'pqA', 'pqT'].indexOf(id) >= 0) saveProfile();
+    else if (id === 'stImport') importJson(e.target);
+  });
+  $('#stWichita', el).onclick = function () { var W = C.WICHITA; $('#stDoc', el).value = W.docFee; $('#stTax', el).value = W.taxRate; $('#stReg', el).value = W.registrationFee; $('#stTitle', el).value = W.titleFee; saveProfile(); S.doc.profile.defaults.taxRateSource = W.taxRateSource; toast('Wichita defaults set.'); };
+  $('#stSync', el).onclick = function () { S.set.syncUrl = $('#stUrl', el).value.trim(); S.set.syncPass = $('#stPass', el).value; saveSet(); Sync.run().then(function () { $('#stSyncMsg', el).textContent = Sync.describe(); }); };
+  $('#stJoin', el).onclick = function () { showJoinQr($('#stUrl', el).value.trim(), $('#stPass', el).value); };
+  $('#stScan', el).onclick = function () {
+    openScan(function (code, close, show) {
+      var r = parseSyncCode(code);
+      if (!r) { show('<p>That code is not a sync address.</p>'); return; }
+      close(); $('#stUrl', el).value = r.url; if (r.pass) $('#stPass', el).value = r.pass; toast('Sync details filled. Tap Save and sync now.');
+    });
+  };
+  $('#stExport', el).onclick = function () { download('car-deal-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(C.stripLocal(S.doc), null, 1), 'application/json'); };
+  $('#stAudio', el).onclick = function () { askConfirm('Delete every recording stored on this device? Transcripts stay.', 'Delete', true).then(function (ok) { if (!ok) return; DB.clear('audio'); cars().forEach(function (c) { live(c.talks).forEach(function (t) { delete t.audioKey; }); }); persist(); toast('Recordings deleted.'); storeInfo(); }); };
+  function storeInfo() {
+    var size = new Blob([JSON.stringify(C.stripLocal(S.doc))]).size, s = 'Synced data is about ' + Math.round(size / 1024) + ' KB.';
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { $('#stStore', el).textContent = s + ' This browser is using about ' + Math.round((e.usage || 0) / 1048576) + ' MB on this device for all AppADay apps, photos and recordings included.'; }).catch(function () { $('#stStore', el).textContent = s; });
+    else $('#stStore', el).textContent = s;
+  }
+  storeInfo();
+}
+function importJson(input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var d; try { d = JSON.parse(r.result); } catch (e) { toast('That file is not valid JSON.'); return; }
+    if (!d || !d.cars) { toast('That is not a Car Deal backup.'); return; }
+    var sh = openSheet('Import backup', '<p>' + plural(Object.keys(d.cars).length, 'car') + ' in the file. Merge keeps the newest version of everything; Replace swaps this device\'s data for the file.</p>', '<button class="btn primary" data-m>Merge</button><button class="btn danger" data-r>Replace</button><button class="btn" data-close>Cancel</button>');
+    $('[data-m]', sh.el).onclick = function () { S.doc = C.merge(S.doc, d); sh.close(); changed(); toast('Backup merged.'); };
+    $('[data-r]', sh.el).onclick = function () { var t = now(); Object.keys(S.doc.cars).forEach(function (k) { if (!d.cars[k]) d.tombs = Object.assign(d.tombs || {}, (function () { var o = {}; o[k] = t; return o; })()); }); S.doc = d; if (!S.doc.tombs) S.doc.tombs = {}; sh.close(); changed(); go(null); toast('Backup restored.'); };
+  };
+  r.readAsText(f); input.value = '';
+}
+
+/* ---------- QR join and scan (from 217 / 186) ---------- */
+var QR = (function () {
+  /* ---------- QR code (byte mode, error correction M, versions 1 to 10) ---------- */
+  var QR_EC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  var QR_BLK = [null, [1, 16, 0, 0], [1, 28, 0, 0], [1, 44, 0, 0], [2, 32, 0, 0], [2, 43, 0, 0], [4, 27, 0, 0], [4, 31, 0, 0], [2, 38, 2, 39], [3, 36, 2, 37], [4, 43, 1, 44]];
+  var QR_AL = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  var GFE = [], GFL = [];
+  (function () { var x = 1; for (var i = 0; i < 255; i++) { GFE[i] = x; GFL[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (i = 255; i < 512; i++) GFE[i] = GFE[i - 255]; })();
+  function gfMul(a, b) { return a && b ? GFE[GFL[a] + GFL[b]] : 0; }
+  function rsRemainder(data, n) {
+    var g = [1], i, j;
+    for (i = 0; i < n; i++) { var ng = []; for (j = 0; j <= g.length; j++) ng[j] = (j < g.length ? g[j] : 0) ^ (j > 0 ? gfMul(g[j - 1], GFE[i]) : 0); g = ng; }
+    var r = data.slice();
+    for (i = 0; i < n; i++) r.push(0);
+    for (i = 0; i < data.length; i++) { var c = r[i]; if (c) for (j = 0; j < g.length; j++) r[i + j] ^= gfMul(g[j], c); }
+    return r.slice(data.length, data.length + n);
+  }
+  function utf8Bytes(t) { var s = unescape(encodeURIComponent(String(t))), b = []; for (var i = 0; i < s.length; i++) b.push(s.charCodeAt(i)); return b; }
+  function qrDataCount(v) { var b = QR_BLK[v]; return b[0] * b[1] + b[2] * b[3]; }
+  function qrCapacity(v) { return qrDataCount(v) - (v < 10 ? 2 : 3); }
+  function qrEncode(text) {
+    var bytes = utf8Bytes(text), v = 1;
+    while (v <= 10 && qrCapacity(v) < bytes.length) v++;
+    if (v > 10) return null;
+    var bits = [], i, j;
+    function put(val, n) { for (var k = n - 1; k >= 0; k--) bits.push((val >>> k) & 1); }
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(function (b) { put(b, 8); });
+    var cap = qrDataCount(v) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var data = [];
+    for (i = 0; i < bits.length; i += 8) { var x = 0; for (j = 0; j < 8; j++) x = (x << 1) | bits[i + j]; data.push(x); }
+    for (i = 0; data.length < qrDataCount(v); i++) data.push(i % 2 ? 0x11 : 0xEC);
+    var bl = QR_BLK[v], blocks = [], ecs = [], pos = 0;
+    for (i = 0; i < bl[0] + bl[2]; i++) { var len = i < bl[0] ? bl[1] : bl[3], d = data.slice(pos, pos + len); pos += len; blocks.push(d); ecs.push(rsRemainder(d, QR_EC[v])); }
+    var out = [], maxLen = Math.max(bl[1], bl[3]);
+    for (i = 0; i < maxLen; i++) for (j = 0; j < blocks.length; j++) if (i < blocks[j].length) out.push(blocks[j][i]);
+    for (i = 0; i < QR_EC[v]; i++) for (j = 0; j < ecs.length; j++) out.push(ecs[j][i]);
+    return qrBuild(v, out);
+  }
+  function qrBuild(v, cw) {
+    var n = 17 + 4 * v, M = [], F = [], x, y, i;
+    for (y = 0; y < n; y++) { M.push([]); F.push([]); for (x = 0; x < n; x++) { M[y].push(false); F[y].push(false); } }
+    function set(x, y, d) { M[y][x] = !!d; F[y][x] = true; }
+    for (i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var xx = c[0] + dx, yy = c[1] + dy, dist = Math.max(Math.abs(dx), Math.abs(dy));
+        if (xx >= 0 && xx < n && yy >= 0 && yy < n) set(xx, yy, dist !== 2 && dist !== 4);
+      }
+    });
+    var al = QR_AL[v], last = al.length - 1;
+    for (i = 0; i < al.length; i++) for (var j = 0; j < al.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) continue;
+      for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++) set(al[i] + dx2, al[j] + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+    }
+    function format(mask) {
+      var data = mask, rem = data, k; // level M = 00
+      for (k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var b = ((data << 10) | rem) ^ 0x5412, bit = function (q) { return (b >>> q) & 1; };
+      for (k = 0; k <= 5; k++) set(8, k, bit(k));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (k = 9; k < 15; k++) set(14 - k, 8, bit(k));
+      for (k = 0; k < 8; k++) set(n - 1 - k, 8, bit(k));
+      for (k = 8; k < 15; k++) set(8, n - 15 + k, bit(k));
+      set(8, n - 8, true);
+    }
+    format(0);
+    if (v >= 7) {
+      var rem = v; for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      var vb = (v << 12) | rem;
+      for (i = 0; i < 18; i++) { var c = (vb >>> i) & 1, a = n - 11 + i % 3, b2 = Math.floor(i / 3); set(a, b2, c); set(b2, a, c); }
+    }
+    var k2 = 0;
+    for (var right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < n; vert++) for (var jj = 0; jj < 2; jj++) {
+        x = right - jj; var up = ((right + 1) & 2) === 0; y = up ? n - 1 - vert : vert;
+        if (!F[y][x] && k2 < cw.length * 8) { M[y][x] = ((cw[k2 >>> 3] >>> (7 - (k2 & 7))) & 1) === 1; k2++; }
+      }
+    }
+    var MASKS = [function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; }, function (x) { return x % 3 === 0; }, function (x, y) { return (x + y) % 3 === 0; },
+      function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; }, function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+      function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; }, function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }];
+    function applyMask(m) { for (var yy = 0; yy < n; yy++) for (var xx = 0; xx < n; xx++) if (!F[yy][xx] && MASKS[m](xx, yy)) M[yy][xx] = !M[yy][xx]; }
+    function penalty() {
+      var p = 0, yy, xx, dark = 0;
+      function lines(get) {
+        for (var a = 0; a < n; a++) {
+          var run = 1, s = '';
+          for (var b = 0; b < n; b++) {
+            var c = get(a, b); s += c ? '1' : '0';
+            if (b > 0) { if (c === get(a, b - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+          }
+          s = '0000' + s + '0000';
+          var idx = s.indexOf('1011101');
+          while (idx >= 0) { if (s.substr(idx - 4, 4) === '0000' || s.substr(idx + 7, 4) === '0000') p += 40; idx = s.indexOf('1011101', idx + 1); }
+        }
+      }
+      lines(function (a, b) { return M[a][b]; }); lines(function (a, b) { return M[b][a]; });
+      for (yy = 0; yy < n - 1; yy++) for (xx = 0; xx < n - 1; xx++) { var c = M[yy][xx]; if (c === M[yy][xx + 1] && c === M[yy + 1][xx] && c === M[yy + 1][xx + 1]) p += 3; }
+      for (yy = 0; yy < n; yy++) for (xx = 0; xx < n; xx++) if (M[yy][xx]) dark++;
+      return p + 10 * Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5);
+    }
+    var best = 0, bestP = Infinity;
+    for (var m = 0; m < 8; m++) { applyMask(m); format(m); var pp = penalty(); if (pp < bestP) { bestP = pp; best = m; } applyMask(m); }
+    applyMask(best); format(best);
+    return { version: v, size: n, mask: best, modules: M };
+  }
+  function qrSvg(text) {
+    var q = qrEncode(text); if (!q) return '';
+    var n = q.size, z = 4, d = '';
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.modules[y][x]) d += 'M' + (x + z) + ' ' + (y + z) + 'h1v1h-1z';
+    return '<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * z) + ' ' + (n + 2 * z) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+
+  return { svg: qrSvg };
+})();
+function parseSyncCode(code) {
+  var t = String(code || '').trim(), url = '', pass = '';
+  if (t.charAt(0) === '{') { try { var o = JSON.parse(t); url = String(o.url || ''); pass = String(o.pass || ''); } catch (e) { return null; } }
+  else { var h = t.indexOf('#'); url = h >= 0 ? t.slice(0, h) : t; if (h >= 0) { var m = t.slice(h + 1).match(/(?:^|&)pass=([^&]*)/); if (m) { try { pass = decodeURIComponent(m[1]); } catch (e) { pass = m[1]; } } } }
+  if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
+  return { url: url, pass: pass };
+}
+function showJoinQr(url, pass) {
+  if (!/^https:\/\//i.test(url)) { toast('Enter the sync URL first.'); return; }
+  var svg = QR.svg(url + (pass ? '#pass=' + encodeURIComponent(pass) : ''));
+  if (!svg) { toast('That is too long for a QR code.'); return; }
+  openSheet('Join Car Deal sync', '<div style="background:#fff;border-radius:12px;padding:.6rem;max-width:360px;margin:0 auto">' + svg.replace('<svg ', '<svg style="width:100%;height:auto;display:block" ') + '</div>' +
+    '<p>On the other phone: open Car Deal, Settings, Sync, <b>Scan QR</b>, point it here, then Save and sync now.</p>' + (pass ? '<p class="small" style="color:var(--red)">This code includes the passphrase. Show it in person only.</p>' : ''), '<button class="btn primary" data-close>Done</button>');
+}
+var ZXING_URL = 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.js', zxingP = null;
+function loadZxing() {
+  if (window.ZXingWASM) return Promise.resolve(window.ZXingWASM);
+  if (zxingP) return zxingP;
+  zxingP = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = ZXING_URL; s.async = true; s.onload = function () { window.ZXingWASM ? res(window.ZXingWASM) : rej(new Error('scanner library missing')); }; s.onerror = function () { zxingP = null; rej(new Error('Could not load the scanner.')); }; document.head.appendChild(s); });
+  return zxingP;
+}
+function openScan(onCode) {
+  if ($('#scan')) return;
+  var el = document.createElement('div'); el.id = 'scan';
+  el.innerHTML = '<video playsinline muted autoplay></video><div class="frame"></div><div class="scanhead"><b>Scan the join QR</b><button class="btn" data-x>Close</button></div><div class="scanbar"><div id="scanMsg" class="small">Starting camera...</div><div id="scanAct"></div></div>';
+  document.body.appendChild(el);
+  var video = el.querySelector('video'), stream = null, timer = null, stopped = false, cv = document.createElement('canvas');
+  function msg(m) { $('#scanMsg').textContent = m; }
+  function stop() { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function close() { stop(); detach(el); }
+  function got(text) { if (stopped) return; text = String(text || '').trim(); if (!text) return; stop(); onCode(text, close, function (html) { $('#scanAct').innerHTML = html; }); }
+  el.addEventListener('click', function (e) { if (e.target.closest('[data-x]')) close(); });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('No camera here. Type the sync URL instead.'); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
+    if (stopped) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; video.srcObject = s; return video.play().catch(function () {});
+  }).then(function () {
+    if (stopped || !stream) return;
+    var native = window.BarcodeDetector && window.BarcodeDetector.getSupportedFormats ? window.BarcodeDetector.getSupportedFormats().catch(function () { return []; }) : Promise.resolve([]);
+    return native.then(function (fmts) {
+      if (fmts.indexOf('qr_code') >= 0) {
+        var det = new window.BarcodeDetector({ formats: ['qr_code'] }); msg('Point the camera at the QR code.');
+        (function loop() { if (stopped) return; det.detect(video).then(function (r) { if (r && r[0]) got(r[0].rawValue); else timer = setTimeout(loop, 200); }).catch(function () { timer = setTimeout(loop, 300); }); })();
+        return;
+      }
+      msg('Loading the scanner...');
+      return loadZxing().then(function (Z) {
+        msg('Point the camera at the QR code.');
+        (function loop() {
+          if (stopped) return;
+          var w = video.videoWidth, h = video.videoHeight; if (!w) { timer = setTimeout(loop, 200); return; }
+          var sc = Math.min(1, 1000 / w); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+          var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(video, 0, 0, cv.width, cv.height);
+          Z.readBarcodes(ctx.getImageData(0, 0, cv.width, cv.height), { formats: ['QRCode'], tryHarder: true, maxNumberOfSymbols: 1 })
+            .then(function (r) { if (r && r[0] && r[0].isValid !== false && r[0].text) got(r[0].text); else timer = setTimeout(loop, 200); }).catch(function () { timer = setTimeout(loop, 400); });
+        })();
+      });
+    });
+  }).catch(function (err) { msg('Camera not available (' + errText(err) + '). Type the sync URL instead.'); });
+}
+
+/* ---------- sync (AppADay Sync backend v2) ---------- */
+var Sync = window.Sync = (function () {
+  var busyS = false, again = false, deb = null, state = 'off', msg = 'Sync is off. Add a sync URL and passphrase in Settings.';
+  function dot(s, m) {
+    state = s; msg = m || msg; var d = $('#syncDot'); d.className = 'syncdot' + (s === 'ok' ? ' ok' : s === 'pending' ? ' pending' : s === 'err' ? ' err' : s === 'busy' ? ' busy' : '');
+    $('#syncBtn').title = msg; $('#syncBtn').setAttribute('aria-label', 'Sync: ' + msg);
+  }
+  function on() { return !!(S.set.syncUrl && S.set.syncPass); }
+  function url(extra) { var u = S.set.syncUrl; return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'app=' + APP + '&pass=' + encodeURIComponent(S.set.syncPass) + (extra || ''); }
+  function bad(j) { var e = j && j.error; if (e === 'unauthorized') return 'The sync passphrase was not accepted. Check it in Settings.'; if (e === 'busy') return 'The sync server was busy. It will try again.'; return 'Sync error: ' + e; }
+  async function getJson(u, init) {
+    var r = await fetch(u, init); if (!r.ok) throw new Error('Sync server answered ' + r.status + '.');
+    var t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error('The sync URL did not return JSON. Check that it ends in /exec and is deployed for Anyone.'); }
+  }
+  async function run() {
+    if (!on()) { dot('off', 'Sync is off. Add a sync URL and passphrase in Settings.'); return; }
+    if (busyS) { again = true; return; }
+    busyS = true; dot('busy', 'Syncing...');
+    try {
+      for (var tries = 0; tries < 3; tries++) {
+        var j = await getJson(url());
+        if (j.error) throw new Error(bad(j));
+        var remote = j.data && j.data.cars ? j.data : null;
+        var before = C.stable(C.stripLocal(S.doc)), merged = C.merge(S.doc, remote), mergedStr = C.stable(C.stripLocal(merged));
+        S.doc = merged; persistNow();
+        if (mergedStr !== before) { if (S.carUid && !S.doc.cars[S.carUid]) go(null); else if (!sheets.length) render(); }
+        if (remote && C.stable(C.stripLocal(remote)) === mergedStr) { S.meta.lastRev = j.rev; S.meta.dirty = false; break; }
+        var res = await getJson(S.set.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: APP, pass: S.set.syncPass, baseRev: j.rev, data: C.stripLocal(merged) }) });
+        if (res.ok) { S.meta.lastRev = res.rev; S.meta.dirty = false; break; }
+        if (res.error !== 'conflict') throw new Error(bad(res));
+        if (tries === 2) throw new Error('Another device kept saving at the same moment. It will try again shortly.');
+      }
+      S.meta.lastSyncAt = now(); saveMeta();
+      dot(S.meta.dirty ? 'pending' : 'ok', 'Synced ' + fmtDate(S.meta.lastSyncAt));
+    } catch (e) { dot('err', errText(e)); }
+    finally { busyS = false; if (again) { again = false; setTimeout(run, 300); } }
+  }
+  async function poll() {
+    if (!on() || busyS || document.visibilityState !== 'visible') return;
+    if (S.meta.dirty) return run();
+    try { var j = await getJson(url('&head=1')); if (!j.error && j.rev !== S.meta.lastRev) run(); } catch (e) { /* next poll */ }
+  }
+  setInterval(poll, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') run(); });
+  return {
+    run: run, poll: poll,
+    dirty: function () { S.meta.dirty = true; saveMeta(); if (!on()) return; dot('pending', 'Changes waiting to sync'); clearTimeout(deb); deb = setTimeout(run, 4000); },
+    describe: function () { return msg + (S.meta.lastSyncAt && state !== 'ok' ? ' Last sync ' + fmtDate(S.meta.lastSyncAt) + '.' : ''); },
+    state: function () { return state; },
+    init: function () { if (on()) { dot(S.meta.dirty ? 'pending' : 'ok', S.meta.lastSyncAt ? 'Synced ' + fmtDate(S.meta.lastSyncAt) : 'Ready to sync'); run(); } else dot('off'); }
+  };
+})();
+
+/* ---------- init ---------- */
+window.CarDeal = { S: S, C: C, render: render, go: go };
+loadDoc().then(function () { route(); Sync.init(); }, function () { route(); Sync.init(); });
+})();
+</script>
+</body>
+</html>
