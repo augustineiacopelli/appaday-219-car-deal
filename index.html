@@ -187,7 +187,7 @@ table.t tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
 </header>
 <main id="view" aria-live="polite"></main>
 <footer class="bot">
-  <p><a href="https://augustineiacopelli.github.io/appaday/">AppADay</a> &middot; App 219 &middot; Car Deal</p>
+  <p><a href="https://augustineiacopelli.github.io/appaday/">AppADay</a> &middot; App 219 &middot; Car Deal &middot; <span id="ver"></span></p>
   <p>Estimates for negotiation, not an appraisal or tax advice. Confirm every tax and fee on the written buyer's order before you sign.</p>
 </footer>
 <div id="toast" role="status"></div>
@@ -613,6 +613,8 @@ var CORE = (function () {
     var out = base + (keep.length ? '?' + keep.join('&') : '');
     return out.length > 250 ? base.slice(0, 250) : out;
   }
+  var BLOCKED = { 'cargurus.com': 'CarGurus', 'facebook.com': 'Facebook Marketplace' };
+  function blockedHost(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(String(u || '')); if (!m) return ''; var h = m[1].toLowerCase(); for (var k in BLOCKED) if (h === k || h.slice(-k.length - 1) === '.' + k) return BLOCKED[k]; return ''; }
   function bareUrl(t) { var s = String(t || '').trim(); return /^https?:\/\/\S+$/i.test(s) ? s : ''; }
 
   /* ---------- text builders ---------- */
@@ -643,7 +645,7 @@ var CORE = (function () {
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
     firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach,
-    cleanUrl: cleanUrl, bareUrl: bareUrl, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
+    cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
 /* CORE-END */
@@ -653,6 +655,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
+var APP_VERSION = '2026-12-12.3';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -1016,8 +1019,9 @@ function tabListing(c) {
     '<label class="lbl" for="lUrl">Listing link (optional)</label><input type="url" id="lUrl" data-bind="listing.url" value="' + esc(L.url) + '" placeholder="https://...">' +
     '<label class="lbl" for="lText">Listing text</label><textarea id="lText" data-bind="listing.text" rows="7" placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here.">' + esc(L.text) + '</textarea>' +
     '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="extract"' + (busyX ? ' disabled' : '') + '>' + (busyX ? '<span class="spin"></span> Reading...' : ICON.spark + ' Extract details') + '</button><button class="btn" data-act="quickParse">Quick parse (no AI)</button></div>' +
-    (L.readFailed ? '<div class="callout amber"><b>Could not read the listing page.</b> Most listing sites (CarGurus included) block automated readers. Open the listing, select all the text, copy it, paste it into Listing text above, and tap Extract details again.</div>' : '') +
-    '<p class="small muted">A link alone is tried first with Claude reading the page or searching for it, but pasting the text is the sure way.</p></div>';
+    '<div class="row" style="margin-top:.5rem"><label class="btn">' + ICON.cam + ' Add listing screenshots<input type="file" id="shotIn" accept="image/*" multiple class="hide"></label>' + (function () { var n = live(c.photos).filter(function (p) { return p.listingShot; }).length; return n ? '<span class="small muted">' + plural(n, 'screenshot') + ' will be read</span>' : ''; })() + '</div>' +
+    (L.readFailed ? '<div class="callout amber"><b>' + (L.readFailed === 'blocked' ? esc(C.blockedHost(L.url) || 'This site') + ' blocks every app and AI from reading its listings.' : 'Could not read the listing page.') + '</b> Two ways that always work: take 2 or 3 screenshots of the listing (price and miles, details, features) and tap Add listing screenshots, or open the listing, Select All, Copy, and paste it above. The CarGurus alert email works too. Then tap Extract details.</div>' : '') +
+    '<p class="small muted">Screenshots, pasted text or the alert email all work. A link alone works only for sites that allow readers.</p></div>';
   h += '<div class="card"><h2>Vehicle</h2><div class="grid3">' +
     fld('Year', 'listing.extracted.year', v.year, { low: low('year') }) + fld('Make', 'listing.extracted.make', v.make, { low: low('make') }) + fld('Model', 'listing.extracted.model', v.model, { low: low('model') }) +
     fld('Trim', 'listing.extracted.trim', v.trim, { low: low('trim') }) + fld('Miles', 'listing.extracted.miles', v.miles, { num: 1, low: low('miles') }) + fld('VIN', 'listing.extracted.vin', v.vin, { low: low('vin') }) +
@@ -1404,8 +1408,14 @@ async function runExtract(c) {
   if (!L.url && C.bareUrl(L.text)) { L.url = C.bareUrl(L.text); L.text = ''; }
   if (L.url) L.url = C.cleanUrl(L.url) || L.url;
   var text = (L.text || '').trim();
-  if (!text && !L.url) { toast('Paste the listing text first.'); return; }
-  var hints = C.preParse(text), fromUrl = text.length < 200 && !!L.url;
+  if (!text && !L.url && !live(c.photos).some(function (p) { return p.listingShot; })) { toast('Paste the listing text or add screenshots first.'); return; }
+  var shots = live(c.photos).filter(function (p) { return p.listingShot && p.blobKey; }).sort(function (a, b) { return (a.takenAt || 0) - (b.takenAt || 0); }).slice(-6);
+  var hints = C.preParse(text), fromUrl = text.length < 200 && !!L.url && !shots.length;
+  if (!text && !shots.length && L.url && C.blockedHost(L.url)) {
+    L.readFailed = 'blocked'; touchG(c, 'listing'); changed(true);
+    toast(C.blockedHost(L.url) + ' does not let any app or AI read its listing pages. Add screenshots of the listing or paste its text.', 8000);
+    return;
+  }
   busy('extract' + c.uid, true);
   try {
     var o = { tier: 'sonnet', maxTokens: 6000,
@@ -1416,11 +1426,17 @@ async function runExtract(c) {
       o.analysis = true; o.maxTokens = 12000;
       o.tools = [{ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 2, max_content_tokens: 8000 }, { type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
     }
+    if (shots.length) {
+      var content = [];
+      for (var si = 0; si < shots.length; si++) { var bl = await DB.get('photos', shots[si].blobKey); if (bl) { content.push({ type: 'text', text: 'Listing screenshot ' + (si + 1) }); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(bl) } }); } }
+      content.push({ type: 'text', text: 'These are screenshots of one car listing. Read every visible fact from them (and the text below, if any).\n' + o.content });
+      o.content = content; o.maxTokens = 8000;
+    }
     var res = await askJson(o), ex = C.normalizeExtract(res.obj, hints);
     var got = !!(ex.vehicle.make || ex.vehicle.model) && res.obj.found !== false;
     if (!got) {
       L.readFailed = true; touchG(c, 'listing'); changed(true);
-      toast(fromUrl ? 'Could not read that listing page. Open it, select all the text, copy it, and paste it into Listing text.' : 'Could not find the car details in that text. Check the paste and try again.', 7000);
+      toast(fromUrl ? 'Could not read that listing page. Add screenshots of the listing or paste its text.' : 'Could not find the car details. Check the paste or screenshots and try again.', 7000);
       return;
     }
     L.readFailed = false;
@@ -1528,20 +1544,22 @@ async function runFees(c) {
 
 /* ---------- lot photos ---------- */
 var FIND_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","photo":number,"severity":"low|medium|high","costLow":number,"costHigh":number,"confidence":0.0,"note":""}],"checks":[{"item":"","status":"ok|concern|unknown","note":""}],"summary":""}';
-async function addPhotos(c, files) {
+async function addPhotos(c, files, shot) {
   var n = 0;
   for (var i = 0; i < files.length; i++) {
     try {
       var p = await fileToPhoto(files[i]), id = uid(), key = c.uid + ':' + id, t = now();
       await DB.put('photos', key, p.blob).catch(function () {});
-      c.photos[id] = { uid: id, thumb: p.thumb, caption: '', takenAt: t, blobKey: key, updatedAt: t, deletedAt: 0 };
+      c.photos[id] = { uid: id, thumb: p.thumb, caption: shot ? 'Listing screenshot' : '', takenAt: t, blobKey: key, updatedAt: t, deletedAt: 0 };
+      if (shot) c.photos[id].listingShot = true;
       n++;
     } catch (e) { toast(errText(e)); }
   }
+  if (n && shot) { c.updatedAt = now(); changed(true); return n; }
   if (n) { if (c.stage === 'listing') { c.stage = 'lot'; } if (c.status === 'considering') c.status = 'visited'; touchCar(c); changed(); toast(plural(n, 'photo') + ' added'); }
 }
 async function runPhotos(c) {
-  var all = live(c.photos).filter(function (p) { return p.blobKey; }).sort(function (a, b) { return (b.takenAt || 0) - (a.takenAt || 0); });
+  var all = live(c.photos).filter(function (p) { return p.blobKey && !p.listingShot; }).sort(function (a, b) { return (b.takenAt || 0) - (a.takenAt || 0); });
   var sel = all.filter(function (p) { return S.lotSel[p.uid]; });
   var use = (sel.length ? sel : all).slice(0, 6);
   if (!use.length) { toast('Add photos on this device first.'); return; }
@@ -1699,10 +1717,17 @@ function startRecording(c) {
 /* ---------- add car ---------- */
 function openAddCar() {
   var sh = openSheet('Add a car', '<label class="lbl" for="acUrl">Listing link (optional)</label><input type="url" id="acUrl" placeholder="https://...">' +
-    '<label class="lbl" for="acText">Listing text</label><textarea id="acText" rows="9" autofocus placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here."></textarea>' +
-    '<p class="small muted">A link alone often works, but CarGurus, Autotrader and most dealer sites block automated readers. Pasting the text is the sure way: open the listing, select all, copy, and paste it here.</p>',
+    '<label class="lbl" for="acText">Listing text, or the alert email from CarGurus or Autotrader</label><textarea id="acText" rows="7" placeholder="Copy the whole ad (title, price, miles, VIN, features, dealer name and address) and paste it here."></textarea>' +
+    '<div class="row" style="margin-top:.4rem"><button class="btn" type="button" id="acClip">Paste from clipboard</button><label class="btn">' + ICON.cam + ' Add listing screenshots<input type="file" id="acShots" accept="image/*" multiple class="hide"></label><span class="small muted" id="acShotN"></span></div>' +
+    '<p class="small muted"><b>Fastest on a phone:</b> open the listing and take 2 or 3 screenshots (price and miles, details, features), then add them here. A link alone works only for sites that allow readers; CarGurus blocks every app and AI.</p>',
     '<button class="btn primary" data-ai>' + ICON.spark + ' Save and extract</button><button class="btn" data-plain>Save without AI</button><button class="btn" data-close>Cancel</button>');
-  function create(ai) {
+  var shotFiles = [];
+  $('#acShots', sh.el).onchange = function (e) { shotFiles = shotFiles.concat(Array.prototype.slice.call(e.target.files || [])).slice(0, 6); e.target.value = ''; $('#acShotN', sh.el).textContent = plural(shotFiles.length, 'screenshot') + ' ready'; };
+  $('#acClip', sh.el).onclick = function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Long-press the box and choose Paste.'); return; }
+    navigator.clipboard.readText().then(function (t) { if (!t) { toast('The clipboard is empty.'); return; } var ta = $('#acText', sh.el); ta.value = (ta.value ? ta.value + '\n' : '') + t; }, function () { toast('Paste was blocked. Long-press the box and choose Paste.'); });
+  };
+  async function create(ai) {
     var c = newCar(); c.listing.url = $('#acUrl', sh.el).value.trim(); c.listing.text = $('#acText', sh.el).value;
     if (!c.listing.url && C.bareUrl(c.listing.text)) { c.listing.url = C.bareUrl(c.listing.text); c.listing.text = ''; }
     if (c.listing.url) c.listing.url = C.cleanUrl(c.listing.url) || c.listing.url;
@@ -1713,7 +1738,8 @@ function openAddCar() {
     if (first && !C.bareUrl(first)) c.title = first; else if (p.year) c.title = p.year + ' car';
     S.doc.cars[c.uid] = c; zipTax(c); sh.close(); changed(true);
     go(c.uid, 'listing');
-    if (ai && (c.listing.text.trim() || c.listing.url)) runExtract(c);
+    if (shotFiles.length) await addPhotos(c, shotFiles, true);
+    if (ai && (c.listing.text.trim() || c.listing.url || shotFiles.length)) runExtract(c);
   }
   $('[data-ai]', sh.el).onclick = function () { create(true); };
   $('[data-plain]', sh.el).onclick = function () { create(false); };
@@ -1805,6 +1831,7 @@ $('#view').addEventListener('change', function (e) {
   var el = e.target, c = car();
   if (el.id === 'gSort') { S.sort = el.value; render(); return; }
   if (el.id === 'gFilter') { S.filter = el.value; render(); return; }
+  if (el.id === 'shotIn') { var sf = Array.prototype.slice.call(el.files || []).slice(0, 6); el.value = ''; if (sf.length) addPhotos(c, sf, true).then(function (k) { if (k) { c.listing.readFailed = false; touchG(c, 'listing'); changed(); toast(plural(k, 'screenshot') + ' added. Tap Extract details.'); } }); return; }
   if (el.id === 'photoIn') { var fl = Array.prototype.slice.call(el.files || []); el.value = ''; if (fl.length) addPhotos(c, fl); return; }
   if (el.id === 'hitOtd') { c.hitOtd = C.num(el.value); touchCar(c); persist(); if (window.Sync) Sync.dirty(); return; }
   if (el.hasAttribute('data-sel')) { var su = el.getAttribute('data-sel'); if (el.checked) S.lotSel[su] = 1; else delete S.lotSel[su]; render(); return; }
@@ -1884,8 +1911,8 @@ function openSettings() {
     '<label class="lbl" for="stPass">Passphrase</label><input type="password" id="stPass" value="' + esc(S.set.syncPass) + '" autocomplete="off">' +
     '<div class="row" style="margin-top:.5rem"><button class="btn primary" id="stSync">Save and sync now</button><button class="btn" id="stJoin">Show join QR</button></div><p class="small muted" id="stSyncMsg">' + esc(Sync.describe()) + '</p>' +
     '<p class="small muted">Syncs cars, numbers, notes, transcripts and small photo thumbnails. Full photos and audio stay on the device that made them.</p></div>' +
-    '<div class="sec"><h3>Storage and backup</h3><p class="small" id="stStore">Checking storage...</p><div class="row"><button class="btn" id="stExport">Export JSON</button><label class="btn">Import JSON<input type="file" id="stImport" accept="application/json,.json" class="hide"></label><button class="btn danger" id="stAudio">Delete all recordings on this device</button></div></div>',
-    '<button class="btn primary" data-close>Done</button>');
+    '<div class="sec"><h3>Storage and backup</h3><p class="small" id="stStore">Checking storage...</p><div class="row"><button class="btn" id="stExport">Export JSON</button><label class="btn">Import JSON<input type="file" id="stImport" accept="application/json,.json" class="hide"></label><button class="btn danger" id="stAudio">Delete all recordings on this device</button></div></div>' +
+    '<p class="small muted">Car Deal version ' + APP_VERSION + '. If this is older than you expect, close the app fully and reopen it.</p>', '<button class="btn primary" data-close>Done</button>');
   var el = sh.el;
   if (window.AppKeys && window.AppKeys.mountSettings) window.AppKeys.mountSettings($('#keyMount', el)); else $('#keyMount', el).innerHTML = '<p class="small muted">The key ring did not load. Reload with a connection.</p>';
   if (window.AppModels && window.AppModels.fill) try { window.AppModels.fill(el); } catch (e) { /* ignore */ }
@@ -2170,7 +2197,8 @@ var Sync = window.Sync = (function () {
 })();
 
 /* ---------- init ---------- */
-window.CarDeal = { S: S, C: C, render: render, go: go };
+window.CarDeal = { S: S, C: C, render: render, go: go, version: APP_VERSION };
+$('#ver').textContent = 'Version ' + APP_VERSION;
 loadDoc().then(function () { route(); Sync.init(); }, function () { route(); Sync.init(); });
 })();
 </script>

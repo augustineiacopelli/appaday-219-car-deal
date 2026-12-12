@@ -184,6 +184,7 @@ t('cleanUrl strips tracking and stays under 250', function () {
   assert.strictEqual(C.cleanUrl(u), 'https://www.cargurus.com/details/466449833');
   assert.strictEqual(C.cleanUrl('https://dealer.com/vdp?id=123&utm_source=x'), 'https://dealer.com/vdp?id=123');
   assert(C.cleanUrl('https://x.com/?' + 'a=' + 'b'.repeat(400)).length <= 250);
+  assert.strictEqual(C.blockedHost('https://www.cargurus.com/details/1'), 'CarGurus'); assert.strictEqual(C.blockedHost('https://dealer.com/x'), '');
   assert.strictEqual(C.bareUrl('  https://x.com/a  '), 'https://x.com/a'); assert.strictEqual(C.bareUrl('see https://x.com'), '');
 });
 

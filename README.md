@@ -8,7 +8,7 @@ Built for a Wichita, Kansas purchase, and it works for any ZIP.
 
 ## Quick start
 
-1. **Paste a listing.** Copy the whole ad (title, price, miles, VIN, features, dealer address) and tap *Save and extract*. Claude reads out the year, make, model, trim, miles, VIN, seller and red flags. Fields Claude was unsure of are tinted amber.
+1. **Add a listing.** Take 2 or 3 screenshots of the listing (price and miles, details, features), or copy the whole ad or the CarGurus or Autotrader alert email, and tap *Save and extract*. A link alone works only for sites that let readers in; CarGurus and Facebook Marketplace block every app and AI, so the app asks for screenshots or text right away instead of wasting a call. Claude reads out the year, make, model, trim, miles, VIN, seller and red flags. Fields Claude was unsure of are tinted amber.
 2. **Research the market.** Claude searches the web for comparable listings near your ZIP (Cars.com, CarGurus, Autotrader, CarMax, Carvana and dealer sites). It returns a fair low, middle and high price, the comps with links, any KBB or Edmunds figures it found in text, proposed adjustments, and a confidence level with the reason.
 3. **Fill in Manual values if you want.** KBB and Edmunds valuation tools need a real browser, so Claude often can't read them. Look the car up yourself and type the range into *Manual values*. Each box you fill overrides the AI number.
 4. **Visit the lot.** Add photos (tires, dash with the engine running, panels, damage, sticker, odometer), then tap *Analyze*. Findings come back as pending adjustments with Wichita repair cost ranges. You also get a lot checklist and timestamped notes.
@@ -43,6 +43,7 @@ Claude supplies the inputs: market values, comps, findings, repair cost ranges a
 
 * Research uses the Claude API web search tool (up to 6 searches per run by default, set in Settings) and the web fetch tool (up to 4 page reads). Fetch can only open pages that showed up in search results or the listing link you pasted, and it can't render JavaScript pages. KBB, Edmunds and many listing sites therefore often return nothing, which is why Manual values always win.
 * **Cost:** web search is $10 per 1,000 searches plus tokens, so about 6 cents in searches per research run plus tokens. Web fetch costs tokens only. Extraction, photo reads, the inspection and coaching cost tokens only.
+* Listing links: the app strips tracking codes, then Claude tries to read the page and searches for it. Sites whose robots rules block readers (CarGurus, Facebook Marketplace) cannot be read by any AI service, so screenshots or pasted text are the reliable path.
 * If your organization has web search turned off, research falls back to Claude's general knowledge and is marked Low confidence.
 * Without an API key, every AI button explains how to add one. Manual entry, the OTD math, compare and financing all still work.
 
