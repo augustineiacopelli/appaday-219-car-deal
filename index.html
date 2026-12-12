@@ -95,6 +95,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.icon-btn:focus-visib
 label.row{flex-wrap:nowrap;align-items:flex-start}
 input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;accent-color:var(--accent);margin:0}
 .carhead h2{flex:1;font-size:1.2rem;min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.carhead h2{flex:1 1 calc(100% - 60px)}}
 .band{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem;margin-bottom:.6rem;box-shadow:0 4px 14px rgba(30,42,53,.06)}
 .band .three{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .band .k{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -375,7 +376,7 @@ var CORE = (function () {
 
   /* ---------- merge ---------- */
   var LOCAL_KEYS = ['blobKey', 'audioKey'];
-  var GROUPS = ['listing', 'market', 'otd', 'ppi'];
+  var GROUPS = ['listing', 'market', 'otd', 'ppi', 'history'];
   var MAPS = ['ledger', 'quotes', 'photos', 'notes', 'talks'];
   var TOMB_DAYS = 90;
   function emptyDoc() { return { schema: 1, cars: {}, profile: { zip: '', prequal: null, defaults: null, updatedAt: 0 }, tombs: {} }; }
@@ -586,6 +587,24 @@ var CORE = (function () {
     };
   }
 
+  function normalizeHistory(o) {
+    o = o || {};
+    var use = String(o.useType || '').toLowerCase();
+    var adj = (Array.isArray(o.adjustments) ? o.adjustments : []).map(function (a) {
+      a = a || {}; var c = normItemCost(a);
+      return { label: str(a.label, 140) || 'History item', category: str(a.category, 40) || 'History', sign: num(a.sign) > 0 ? 1 : -1, costLow: c.costLow, costHigh: c.costHigh, evidence: str(a.evidence || a.note, 240) };
+    }).filter(function (a) { return a.costHigh > 0; }).slice(0, 10);
+    return {
+      reportType: str(o.reportType, 40), summary: str(o.summary, 900), verdict: str(o.verdict, 300),
+      owners: num(o.owners), lastOdometer: num(o.lastOdometer),
+      useType: /rent/.test(use) ? 'Rental' : /fleet|commercial|taxi|ride/.test(use) ? 'Fleet or commercial' : /lease/.test(use) ? 'Lease' : /pers/.test(use) ? 'Personal' : (use ? str(o.useType, 40) : ''),
+      accidents: (Array.isArray(o.accidents) ? o.accidents : []).map(function (x) { x = x || {}; return { date: str(x.date, 30), severity: str(x.severity, 40), note: str(x.note || x.detail, 300), airbags: !!x.airbags, structural: !!x.structural }; }).filter(function (x) { return x.note || x.date; }),
+      titleBrands: arrStr(o.titleBrands, 120), odometer: str(o.odometer, 300), serviceHistory: str(o.serviceHistory, 400), recalls: arrStr(o.recalls, 200), locations: arrStr(o.locations, 120), locationRisk: str(o.locationRisk, 300),
+      redFlags: arrStr(o.redFlags, 260).slice(0, 15), dealerQuestions: arrStr(o.dealerQuestions, 260).slice(0, 15), ppiChecks: arrStr(o.ppiChecks, 260).slice(0, 15),
+      adjustments: adj
+    };
+  }
+
   /* ---------- listing pre-parse ---------- */
   function validVin(v) { return /^[A-HJ-NPR-Z0-9]{17}$/.test(v || '') && /\d/.test(v) && /[A-Z]/.test(v); }
   function preParse(text, nowYear) {
@@ -646,7 +665,7 @@ var CORE = (function () {
     otd: otd, maxPriceForOtd: maxPriceForOtd, chosen: chosen, ledgerTotals: ledgerTotals, fair: fair, pricing: pricing, numbers: numbers, clampCounter: clampCounter,
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
-    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach,
+    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory,
     cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
@@ -657,7 +676,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-12.5';
+var APP_VERSION = '2026-12-12.6';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -777,6 +796,7 @@ function live(map) { return Object.keys(map || {}).map(function (k) { return map
 function touchCar(c) { c.metaAt = now(); c.updatedAt = c.metaAt; }
 function touchG(c, g) { c[g].updatedAt = now(); c.updatedAt = c[g].updatedAt; }
 function touchItem(c, it) { it.updatedAt = now(); c.updatedAt = it.updatedAt; }
+function ensureHistory(c) { if (!c.history) c.history = { rawText: '', analysis: null, analyzedAt: 0, updatedAt: 0 }; return c.history; }
 function profileDefaults() {
   var p = S.doc.profile || {}, d = (p.defaults && typeof p.defaults === 'object') ? p.defaults : {};
   var o = C.defaultOtd(null);
@@ -789,6 +809,7 @@ function newCar() {
     listing: { url: '', text: '', extracted: null, askingPrice: null, sellerType: 'dealer', sellerName: '', dealerZip: '', buyerZip: (S.doc.profile && S.doc.profile.zip) || '', updatedAt: t },
     market: { fairLow: null, fairMid: null, fairHigh: null, confidence: null, confidenceWhy: '', comps: [], kbb: {}, edmunds: {}, notes: '', sources: [], researchedAt: 0, model: '', manual: { fairLow: null, fairMid: null, fairHigh: null }, updatedAt: t },
     otd: o, ppi: { shop: '', date: '', rawText: '', summary: '', dealBreakers: [], analyzedAt: 0, updatedAt: t },
+    history: { rawText: '', analysis: null, analyzedAt: 0, updatedAt: t },
     ledger: {}, quotes: {}, photos: {}, notes: {}, talks: {} };
 }
 var STATUSES = [{ v: 'considering', l: 'Considering' }, { v: 'visited', l: 'Visited' }, { v: 'inspected', l: 'Inspected' }, { v: 'offer', l: 'Offer made' }, { v: 'bought', l: 'Bought' }, { v: 'passed', l: 'Passed' }];
@@ -935,7 +956,7 @@ function renderGarage() {
 }
 
 /* ---------- car detail ---------- */
-var TABS = [{ k: 'overview', l: 'Overview' }, { k: 'listing', l: 'Listing' }, { k: 'lot', l: 'Lot' }, { k: 'inspection', l: 'Inspection' }, { k: 'talks', l: 'Talks' }, { k: 'otd', l: 'OTD sheet' }];
+var TABS = [{ k: 'overview', l: 'Overview' }, { k: 'listing', l: 'Listing' }, { k: 'history', l: 'History' }, { k: 'lot', l: 'Lot' }, { k: 'inspection', l: 'Inspection' }, { k: 'talks', l: 'Talks' }, { k: 'otd', l: 'OTD sheet' }];
 function band(c, n) {
   function cell(k, label, cls) {
     var x = n[k];
@@ -956,13 +977,13 @@ function renderCar() {
   h += '<div class="tabs" role="tablist">' + TABS.map(function (t) {
     return '<button role="tab" data-act="tab" data-tab="' + t.k + '" aria-selected="' + (S.tab === t.k) + '">' + t.l + (t.k === 'overview' && pend ? '<span class="badge">' + pend + '</span>' : '') + (t.k === 'talks' && live(c.talks).length ? '<span class="pill">' + live(c.talks).length + '</span>' : '') + '</button>';
   }).join('') + '</div>';
-  var fn = { overview: tabOverview, listing: tabListing, lot: tabLot, inspection: tabInspection, talks: tabTalks, otd: tabOtd }[S.tab] || tabOverview;
+  var fn = { overview: tabOverview, listing: tabListing, history: tabHistory, lot: tabLot, inspection: tabInspection, talks: tabTalks, otd: tabOtd }[S.tab] || tabOverview;
   h += fn(c, n);
   return h;
 }
 
 /* ---------- overview & ledger ---------- */
-var SRC_LABEL = { market: 'Market adjustments', photo: 'Lot photos', lot: 'Lot visit', ppi: 'Inspection', talk: 'Talks', manual: 'Your adjustments' };
+var SRC_LABEL = { history: 'Vehicle history', market: 'Market adjustments', photo: 'Lot photos', lot: 'Lot visit', ppi: 'Inspection', talk: 'Talks', manual: 'Your adjustments' };
 function ledgerRow(it) {
   var ch = C.chosen(it), sign = +it.sign > 0 ? 1 : -1;
   return '<div class="li ' + (it.status || '') + '" data-li="' + it.uid + '">' +
@@ -1000,6 +1021,8 @@ function tabOverview(c, n) {
   if (c.stage === 'listing' && n.pr.fairLow != null) next.push('Heading to the lot? Use the <a href="#car/' + c.uid + '/lot">Lot</a> tab for photos and the checklist.');
   if (!live(c.quotes).length && n.target) next.push('Ask for a written out the door quote (button on the OTD sheet).');
   if (next.length) h += '<div class="card"><h2>Next steps</h2><ul class="small" style="margin:0;padding-left:1.2rem">' + next.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+  var HA = ensureHistory(c).analysis;
+  h += '<div class="card"><div class="row between"><h2>Vehicle history report</h2><button class="btn' + (HA ? '' : ' primary') + '" data-act="tab" data-tab="history">' + (HA ? 'Open report' : 'Add CarFax or AutoCheck') + '</button></div><p class="small" style="margin:.2rem 0 0">' + (HA ? esc(HA.verdict || HA.summary) + (HA.redFlags.length ? ' <span class="pill red">' + plural(HA.redFlags.length, 'red flag') + '</span>' : ' <span class="pill green">No red flags</span>') : '<span class="muted">Photograph, screenshot or upload the CarFax or AutoCheck. Claude explains it, flags problems, writes questions for the dealer and adds checks for the inspection.</span>') + '</p></div>';
   var lotN = live(c.photos).filter(function (p) { return !p.listingShot; }).length;
   h += '<div class="card"><div class="row between"><h2>Lot photos</h2><label class="btn primary">' + ICON.cam + ' Add lot photos<input type="file" id="photoInO" accept="image/*" multiple class="hide"></label></div><p class="small muted" style="margin:.2rem 0 0">' + (S.busy['photos' + c.uid] ? '<span class="spin"></span> Claude is inspecting the photos...' : lotN ? plural(lotN, 'lot photo') + ' on the <a href="#car/' + c.uid + '/lot">Lot tab</a>. Add more any time.' : 'At the lot, add photos of the tires, dash, body, interior and any damage. Claude inspects them and moves the price up or down.') + '</p></div>' + conditionCard(c, true);
   h += '<div class="card"><div class="row between"><h2>Adjustments ledger</h2><button class="btn small" data-act="addItem">Add adjustment</button></div>' +
@@ -1112,15 +1135,40 @@ function conditionCard(c, compact) {
   return h + '</div>';
 }
 
+/* ---------- history tab ---------- */
+function bullets(title, arr, cls) { return arr && arr.length ? '<h3 style="margin-top:.7rem">' + title + '</h3><ul class="small' + (cls ? ' ' + cls : '') + '" style="margin:.2rem 0;padding-left:1.2rem">' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+function tabHistory(c) {
+  var H = ensureHistory(c), A = H.analysis, busy = S.busy['history' + c.uid];
+  var h = '<div class="card"><h2>Vehicle history report</h2><p class="small muted" style="margin-top:0">CarFax, AutoCheck or any similar report. Take photos or screenshots of every page, upload the PDF, or paste the text. Claude explains it in plain words, flags problems, and turns pricing issues into adjustments.</p>' +
+    '<label class="lbl" for="hFiles">Report pages (photos, screenshots or PDF)</label><input type="file" id="hFiles" accept="application/pdf,image/*" multiple>' +
+    '<label class="lbl" for="hText">Or paste the report text</label><textarea id="hText" data-bind="history.rawText" rows="5" placeholder="Paste the CarFax or AutoCheck text here.">' + esc(H.rawText) + '</textarea>' +
+    '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-act="analyzeHistory"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Reading the report...' : ICON.spark + (A ? ' Re-read report' : ' Read and explain report')) + '</button><span class="small muted">Up to 10 pages per run.</span></div></div>';
+  if (!A) return h;
+  h += '<div class="card"><div class="row between"><h2>' + esc(A.reportType || 'Report') + ' explained</h2>' + (A.redFlags.length ? '<span class="pill red">' + plural(A.redFlags.length, 'red flag') + '</span>' : '<span class="pill green">No red flags found</span>') + '</div>' +
+    (A.verdict ? '<p style="font-weight:600;margin:.2rem 0">' + esc(A.verdict) + '</p>' : '') + (A.summary ? '<p class="small">' + esc(A.summary) + '</p>' : '') +
+    '<div class="grid3 small"><div><div class="muted">Owners</div><b>' + (A.owners != null ? A.owners : '--') + '</b></div><div><div class="muted">Use</div><b>' + esc(A.useType || '--') + '</b></div><div><div class="muted">Last odometer</div><b>' + (A.lastOdometer != null ? commas(A.lastOdometer) : '--') + '</b></div></div>' +
+    (A.accidents.length ? '<h3 style="margin-top:.7rem">Accidents and damage</h3><ul class="small" style="margin:.2rem 0;padding-left:1.2rem">' + A.accidents.map(function (x) { return '<li>' + esc([x.date, x.severity].filter(Boolean).join(', ')) + (x.date || x.severity ? ': ' : '') + esc(x.note) + (x.airbags ? ' <span class="pill red">airbags deployed</span>' : '') + (x.structural ? ' <span class="pill red">structural</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="small"><b>Accidents:</b> none reported.</p>') +
+    (A.titleBrands.length ? '<p class="small"><b>Title:</b> ' + esc(A.titleBrands.join(', ')) + '</p>' : '') +
+    (A.odometer ? '<p class="small"><b>Odometer:</b> ' + esc(A.odometer) + '</p>' : '') + (A.serviceHistory ? '<p class="small"><b>Service:</b> ' + esc(A.serviceHistory) + '</p>' : '') +
+    (A.locations.length ? '<p class="small"><b>Where it has lived:</b> ' + esc(A.locations.join(', ')) + (A.locationRisk ? '. ' + esc(A.locationRisk) : '') + '</p>' : '') +
+    bullets('Open recalls', A.recalls) + (A.redFlags.length ? '<div class="callout red">' + bullets('Red flags', A.redFlags) + '</div>' : '') +
+    (A.analyzedAt || H.analyzedAt ? '<p class="tiny muted">Read ' + fmtDate(H.analyzedAt) + '. History reports can miss events that were never reported; the inspection is still the final word.</p>' : '') + '</div>';
+  if (A.dealerQuestions.length) h += '<div class="card"><div class="row between"><h2>Ask the dealer</h2><button class="btn small" data-act="copyQuestions">Copy</button></div>' + bullets('', A.dealerQuestions).replace('<h3 style="margin-top:.7rem"></h3>', '') + '</div>';
+  if (A.ppiChecks.length) h += '<div class="card"><div class="row between"><h2>For the pre-purchase inspection</h2><button class="btn small" data-act="copyPpiChecks">Copy for the shop</button></div>' + bullets('', A.ppiChecks).replace('<h3 style="margin-top:.7rem"></h3>', '') + '</div>';
+  h += '<div class="card"><h2>Price adjustments from the report</h2>' + ledgerHtml(c, ['history']) + '</div>';
+  return h;
+}
+
 /* ---------- inspection tab ---------- */
 function tabInspection(c) {
-  var P = c.ppi || {}, busy = S.busy['ppi' + c.uid];
+  var P = c.ppi || {}, busy = S.busy['ppi' + c.uid], HX = ensureHistory(c).analysis;
   var h = '<div class="card"><h2>Pre-purchase inspection</h2><div class="grid2">' + fld('Shop', 'ppi.shop', P.shop, { ph: 'Independent shop name' }) +
     '<div><label class="lbl" for="ppiDate">Date</label><input type="date" id="ppiDate" data-bind="ppi.date" value="' + esc(P.date) + '"></div></div>' +
     '<label class="lbl" for="ppiText">Findings (paste or type)</label><textarea id="ppiText" data-bind="ppi.rawText" rows="7" placeholder="Paste the inspection report text, or type what the mechanic told you.">' + esc(P.rawText) + '</textarea>' +
     '<label class="lbl" for="ppiFiles">Or attach the report (PDF or photos)</label><input type="file" id="ppiFiles" accept="application/pdf,image/*" multiple>' +
     '<div class="row" style="margin-top:.6rem"><button class="btn primary" data-act="analyzePpi"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span> Reading the report...' : ICON.spark + ' Analyze inspection') + '</button>' +
-    '<span class="small muted">Repair costs are estimated for an independent Wichita shop ($120 to $160 an hour, aftermarket parts).</span></div></div>';
+    '<span class="small muted">Repair costs are estimated for an independent Wichita shop ($120 to $160 an hour, aftermarket parts).</span></div></div>' +
+    (HX && HX.ppiChecks.length ? '<div class="card"><div class="row between"><h2>Ask the shop to check (from the history report)</h2><button class="btn small" data-act="copyPpiChecks">Copy for the shop</button></div>' + bullets('', HX.ppiChecks).replace('<h3 style="margin-top:.7rem"></h3>', '') + '</div>' : '');
   if (P.summary || (P.dealBreakers || []).length) {
     h += '<div class="card"><h2>Summary</h2>' + (P.summary ? '<p>' + esc(P.summary) + '</p>' : '') +
       ((P.dealBreakers || []).length ? '<div class="callout red"><b>Possible deal breakers</b><ul style="margin:.2rem 0;padding-left:1.1rem">' + P.dealBreakers.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -1625,6 +1673,32 @@ async function runPhotos(c, only) {
   finally { busy('photos' + c.uid, false); }
 }
 
+/* ---------- vehicle history report ---------- */
+var HISTORY_SCHEMA = '{"reportType":"CarFax|AutoCheck|other","verdict":"one plain sentence on whether the history is reassuring","summary":"3 to 5 plain sentences","owners":number|null,"useType":"Personal|Rental|Lease|Fleet or commercial","lastOdometer":number|null,"accidents":[{"date":"","severity":"minor|moderate|severe|unknown","note":"","airbags":false,"structural":false}],"titleBrands":["Clean or brand names"],"odometer":"consistent, or the problem","serviceHistory":"regularity and gaps","recalls":["open recalls"],"locations":["states or cities"],"locationRisk":"flood, rust belt or hail exposure if any","redFlags":[""],"dealerQuestions":["specific questions to ask the dealer"],"ppiChecks":["specific things the inspection mechanic should check because of this history"],"adjustments":[{"label":"","category":"History","sign":-1 or 1,"costLow":number,"costHigh":number,"evidence":""}]}';
+async function runHistory(c) {
+  var H = ensureHistory(c), files = Array.prototype.slice.call(($('#hFiles') || {}).files || []), text = (H.rawText || '').trim();
+  if (!text && !files.length) { toast('Add photos of the report pages, a PDF, or paste the text first.'); return; }
+  busy('history' + c.uid, true);
+  try {
+    var content = [], pages = 0;
+    for (var i = 0; i < files.length && pages < 10; i++) {
+      var f = files[i];
+      if (f.type === 'application/pdf') { content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: await blobToB64(f) } }); pages++; }
+      else if (/^image\//.test(f.type)) { var p = await fileToPhoto(f); content.push({ type: 'text', text: 'Report page ' + (pages + 1) }); content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(p.blob) } }); pages++; }
+    }
+    var v = c.listing.extracted || {};
+    content.push({ type: 'text', text: 'Car being considered: ' + c.title + (v.vin ? ', VIN ' + v.vin : '') + (v.miles ? ', listing says ' + v.miles + ' miles' : '') + '. ' + priceContext(c) + '\n' + (text ? 'Report text:\n' + text.slice(0, 30000) + '\n' : '') +
+      '\nThis is a vehicle history report (CarFax, AutoCheck or similar). Explain it in plain words for a buyer. Check: number of owners, accidents and damage (airbags, structural), title brands (salvage, rebuilt, flood, lemon), odometer consistency against the listing miles, service history regularity and gaps, use type (rental, fleet, lease), open recalls, and where it has lived (flood, rust belt, hail regions). Confirm the VIN on the report matches the listing when both are visible, and flag a mismatch. List red flags, specific questions for the dealer, and specific things the pre-purchase inspection should check because of this history. For pricing, give signed adjustments versus a typical clean-history car of this model: accidents, branded titles, rental or fleet use, and big service gaps deduct (sign -1) with a dollar range; one owner with full dealer service history may add a small premium (sign 1). Be conservative and use only what the report shows.' + jsonRule(HISTORY_SCHEMA) });
+    var res = await askJson({ tier: tierOf('history'), maxTokens: 12000, analysis: true, content: content });
+    var A = C.normalizeHistory(res.obj);
+    live(c.ledger).forEach(function (it) { if (it.source === 'history' && it.status === 'pending') { it.deletedAt = now(); touchItem(c, it); } });
+    A.adjustments.forEach(function (a) { addLedger(c, Object.assign({ source: 'history' }, a)); });
+    H.analysis = A; H.analyzedAt = now(); touchG(c, 'history'); changed(true);
+    toast('Report explained. ' + (A.adjustments.length ? plural(A.adjustments.length, 'price adjustment') + ' ready to review.' : ''), 5000);
+  } catch (e) { fail(e); }
+  finally { busy('history' + c.uid, false); }
+}
+
 /* ---------- inspection ---------- */
 var PPI_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","urgency":"now|soon|monitor","costLow":number,"costHigh":number,"note":""}],"summary":"","dealBreakers":[""]}';
 async function runPpi(c) {
@@ -1662,7 +1736,7 @@ async function runCoach(c, t) {
     var prior = live(c.talks).filter(function (x) { return x.uid !== t.uid && x.analysis && x.analysis.summary; }).map(function (x) { return fmtDate(x.at) + ': ' + x.analysis.summary; });
     var o = C.otd(Object.assign({}, c.otd, { price: c.otd.price != null && c.otd.price !== '' ? c.otd.price : n.target && n.target.price }));
     var ctx = { car: c.title, asking: c.listing.askingPrice, fairRange: [n.pr.fairLow, n.pr.fairMid, n.pr.fairHigh], confidence: n.pr.confidence,
-      opening: n.opening, target: n.target, walkAway: n.walkAway, acceptedAdjustments: led, compsUnderAsking: (c.market.comps || []).filter(function (x) { return x.price && c.listing.askingPrice && x.price < c.listing.askingPrice; }).length,
+      opening: n.opening, target: n.target, walkAway: n.walkAway, acceptedAdjustments: led, historyReport: c.history && c.history.analysis ? { verdict: c.history.analysis.verdict, redFlags: c.history.analysis.redFlags } : null, compsUnderAsking: (c.market.comps || []).filter(function (x) { return x.price && c.listing.askingPrice && x.price < c.listing.askingPrice; }).length,
       otdSheet: { docFee: c.otd.docFee, taxRate: c.otd.taxRate, tagOffice: o.tagOfficeTotal, addOns: c.otd.addOns }, buyerHasOutsideFinancing: !!(S.doc.profile && S.doc.profile.prequal) || true, priorTalks: prior };
     var res = await askJson({ tier: tierOf('coach'), maxTokens: 12000, analysis: true,
       system: 'You are a calm, honest car buying negotiation coach. The buyer negotiates in out the door (OTD) dollars only, has pre-approved financing, and will not discuss monthly payments. Use only what the transcript says; do not invent quotes. Spot tactics such as payment focus, four-square worksheets, today-only pressure, trade lowballs, mandatory add-ons and stalling. Suggest a counter OTD between the buyer\'s Opening and Walk-away OTD, scripts in plain respectful words, and when to walk away. Fill dealerQuote only when the dealer stated specific numbers.',
@@ -1782,7 +1856,7 @@ function openAddCar() {
 }
 
 /* ---------- binding ---------- */
-var GROUPS = ['listing', 'market', 'otd', 'ppi'];
+var GROUPS = ['listing', 'market', 'otd', 'ppi', 'history'];
 function parseVal(el) {
   var ty = el.getAttribute('data-type');
   if (ty === 'bool') return !!el.checked;
@@ -1792,6 +1866,7 @@ function parseVal(el) {
 function setBind(c, path, val) {
   var parts = path.split('.'), g = parts[0];
   if (GROUPS.indexOf(g) >= 0) {
+    if (g === 'history') ensureHistory(c);
     var o = c[g];
     for (var i = 1; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
     o[parts[parts.length - 1]] = val; touchG(c, g);
@@ -1839,6 +1914,9 @@ function act(b) {
     case 'addNote': var tx = ($('#noteIn') || {}).value || ''; if (!tx.trim()) { toast('Type a note first.'); return; } var nid = uid(); c.notes[nid] = { uid: nid, text: tx.trim(), at: now(), updatedAt: now(), deletedAt: 0 }; c.updatedAt = now(); changed(); break;
     case 'delNote': var nt = c.notes[u]; nt.deletedAt = now(); touchItem(c, nt); changed(); break;
     case 'analyzePpi': runPpi(c); break;
+    case 'analyzeHistory': runHistory(c); break;
+    case 'copyPpiChecks': var hz = ensureHistory(c).analysis; if (hz) copyText('Please also check these items from the vehicle history report:\n' + hz.ppiChecks.map(function (x) { return '- ' + x; }).join('\n'), 'Checklist copied for the shop'); break;
+    case 'copyQuestions': var hq = ensureHistory(c).analysis; if (hq) copyText(hq.dealerQuestions.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'), 'Questions copied'); break;
     case 'record': startRecording(c); break;
     case 'pasteTalk': talkSheet(c, null); break;
     case 'editTalk': talkSheet(c, c.talks[u]); break;

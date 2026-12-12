@@ -170,6 +170,16 @@ t('normalizeCoach', function () {
   assert.strictEqual(C.normalizeCoach({}).dealerQuote, null);
 });
 
+t('normalizeHistory', function () {
+  var h = C.normalizeHistory({ owners: '2', useType: 'Rental vehicle', accidents: [{ date: '2023-04', severity: 'moderate', note: 'Front impact', airbags: true }, {}], titleBrands: ['Clean'], redFlags: ['Rental use'], ppiChecks: ['Front structure'], adjustments: [{ label: 'Accident history', sign: -1, costLow: 1500, costHigh: 2500 }, { label: 'One owner', sign: 1, costLow: 0, costHigh: 0 }] });
+  assert.strictEqual(h.owners, 2); assert.strictEqual(h.useType, 'Rental'); assert.strictEqual(h.accidents.length, 1); assert(h.accidents[0].airbags);
+  assert.strictEqual(h.adjustments.length, 1); assert.strictEqual(h.adjustments[0].sign, -1); assert.strictEqual(h.ppiChecks[0], 'Front structure');
+});
+t('merge keeps history group by its own time', function () {
+  var a = doc([car('x', { history: { summary: 'old', updatedAt: 2 } })]), b = doc([car('x', { history: { summary: 'new', updatedAt: 9 } })]);
+  assert.strictEqual(C.merge(a, b).cars.x.history.summary, 'new');
+});
+
 /* ---------- preParse ---------- */
 t('preParse listing', function () {
   var p = C.preParse('2021 Honda CR-V EX-L AWD\nPrice: $24,995  or $389/mo\nMileage: 45k\nVIN 7FARW2H86ME012345\nSmith Motors, Wichita, KS 67207', 2026);
