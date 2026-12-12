@@ -91,7 +91,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.icon-btn:focus-visib
 .hero p{margin:.3rem 0 .8rem;color:#d6e0e8}
 /* car */
 .carhead{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap}
-@media(max-width:520px){.carhead h2{flex:1 1 70%}.carhead .btn,.carhead select{margin-left:auto}}
+@media(max-width:520px){.carhead h2{flex:1 1 calc(100% - 60px)}.carhead .btn{margin-left:52px}.carhead select{flex:1}}
 label.row{flex-wrap:nowrap;align-items:flex-start}
 input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;accent-color:var(--accent);margin:0}
 .carhead h2{flex:1;font-size:1.2rem;min-width:0;overflow-wrap:anywhere}
@@ -543,14 +543,16 @@ var CORE = (function () {
       f = f || {}; var cat = category(f.category), c = normItemCost(f);
       if (cat === 'Info') c = { costLow: 0, costHigh: 0 };
       return { label: str(f.label || f.item || f.finding, 160) || 'Finding', category: cat, urgency: str(f.urgency, 40), severity: str(f.severity, 40),
-        costLow: c.costLow, costHigh: c.costHigh, safety: cat === 'Safety', confidence: conf01(f.confidence), note: str(f.note || f.evidence, 300),
+        costLow: c.costLow, costHigh: c.costHigh, safety: cat === 'Safety', confidence: conf01(f.confidence), note: str(f.note || f.evidence, 300), sign: cat !== 'Safety' && num(f.sign) > 0 ? 1 : -1,
         photo: num(f.photo) };
     }).filter(function (f) { return f.label; }).slice(0, 40);
     var checks = (Array.isArray(o.checks) ? o.checks : []).map(function (c) {
       c = c || {}; var s = String(c.status || '').toLowerCase();
       return { item: str(c.item, 120), status: /ok|good|pass/.test(s) ? 'ok' : /concern|bad|fail|issue/.test(s) ? 'concern' : 'unknown', note: str(c.note, 200) };
     }).filter(function (c) { return c.item; });
-    return { findings: list, checks: checks, summary: str(o.summary, 800), dealBreakers: arrStr(o.dealBreakers, 200) };
+    var cd = o.condition && typeof o.condition === 'object' ? o.condition : null, g = String(cd && cd.grade || '').toLowerCase();
+    var condition = cd ? { grade: /excel/.test(g) ? 'Excellent' : /good/.test(g) ? 'Good' : /poor|rough/.test(g) ? 'Poor' : /fair|average/.test(g) ? 'Fair' : '', vsPrice: str(cd.vsPrice, 600) } : null;
+    return { findings: list, checks: checks, summary: str(o.summary, 800), dealBreakers: arrStr(o.dealBreakers, 200), condition: condition };
   }
   function normalizeFees(o) {
     o = o || {};
@@ -655,7 +657,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-12.4';
+var APP_VERSION = '2026-12-12.5';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -998,6 +1000,8 @@ function tabOverview(c, n) {
   if (c.stage === 'listing' && n.pr.fairLow != null) next.push('Heading to the lot? Use the <a href="#car/' + c.uid + '/lot">Lot</a> tab for photos and the checklist.');
   if (!live(c.quotes).length && n.target) next.push('Ask for a written out the door quote (button on the OTD sheet).');
   if (next.length) h += '<div class="card"><h2>Next steps</h2><ul class="small" style="margin:0;padding-left:1.2rem">' + next.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+  var lotN = live(c.photos).filter(function (p) { return !p.listingShot; }).length;
+  h += '<div class="card"><div class="row between"><h2>Lot photos</h2><label class="btn primary">' + ICON.cam + ' Add lot photos<input type="file" id="photoInO" accept="image/*" multiple class="hide"></label></div><p class="small muted" style="margin:.2rem 0 0">' + (S.busy['photos' + c.uid] ? '<span class="spin"></span> Claude is inspecting the photos...' : lotN ? plural(lotN, 'lot photo') + ' on the <a href="#car/' + c.uid + '/lot">Lot tab</a>. Add more any time.' : 'At the lot, add photos of the tires, dash, body, interior and any damage. Claude inspects them and moves the price up or down.') + '</p></div>' + conditionCard(c, true);
   h += '<div class="card"><div class="row between"><h2>Adjustments ledger</h2><button class="btn small" data-act="addItem">Add adjustment</button></div>' +
     '<p class="small muted" style="margin-top:0">Only accepted items move the numbers. Each one comes off (or adds to) every price above.</p>' + ledgerHtml(c) + '</div>';
   h += '<div class="card"><h2>Stage</h2><div class="seg" role="group" aria-label="Stage">' + Object.keys(STAGES).map(function (k) { return '<button data-act="stage" data-v="' + k + '" aria-pressed="' + (c.stage === k) + '">' + STAGES[k] + '</button>'; }).join('') + '</div>' +
@@ -1065,8 +1069,11 @@ var LOT_CHECKS = ['Cold start (engine cool, no smoke or knocks)', 'Tire date cod
 function tabLot(c) {
   var photos = live(c.photos).sort(function (a, b) { return (a.takenAt || 0) - (b.takenAt || 0); }), busy = S.busy['photos' + c.uid];
   var selN = photos.filter(function (p) { return S.lotSel[p.uid]; }).length;
-  var h = '<div class="card"><div class="row between"><h2>Photos</h2><label class="btn primary">' + ICON.cam + ' Add photos<input type="file" id="photoIn" accept="image/*" capture="environment" multiple class="hide"></label></div>' +
-    '<p class="small muted" style="margin-top:0">Shoot tires, dash with the engine on, panels, any damage, the window sticker and the odometer. Full photos stay on this device; small thumbnails sync.</p>';
+  var h = '<div class="card"><h2>Lot photos for AI inspection</h2>' +
+    '<p class="small muted" style="margin-top:0">Shoot tires (tread and sidewalls), the dash with the engine running, each side of the body, wheels, interior, under the hood and any damage. Claude inspects them as soon as they are added, prices what it sees, and compares the condition with the asking price and fair range. Full photos stay on this device; small thumbnails sync.</p>' +
+    '<label class="btn primary big" style="width:100%">' + ICON.cam + ' Add lot photos<input type="file" id="photoIn" accept="image/*" multiple class="hide"></label>' + (busy ? '<p class="small" style="margin-top:.5rem"><span class="spin"></span> Claude is inspecting the photos...</p>' : '') + '</div>' +
+    conditionCard(c) + '<div class="card"><h2>Photos</h2>';
+  photos = photos.filter(function (p) { return !p.listingShot; });
   if (photos.length) {
     h += '<div class="photos">' + photos.map(function (p) {
       return '<figure><img alt="' + esc(p.caption || 'Car photo') + '" ' + (p.blobKey ? 'data-blob="' + esc(p.blobKey) + '" ' : '') + 'src="' + (p.thumb || '') + '" data-act="viewPhoto" data-uid="' + p.uid + '">' +
@@ -1077,7 +1084,8 @@ function tabLot(c) {
   } else h += '<div class="empty small">No photos yet.</div>';
   if (c.lotSummary) h += '<p class="small" style="margin-top:.6rem"><b>Photo read:</b> ' + esc(c.lotSummary) + '</p>';
   h += '</div>';
-  h += '<div class="card"><h2>Findings from photos and the lot</h2>' + ledgerHtml(c, ['photo', 'lot']) + '<button class="btn small" data-act="addItem" data-src="lot" style="margin-top:.4rem">Add a lot finding</button></div>';
+  var pend = live(c.ledger).filter(function (x) { return x.source === 'photo' && x.status === 'pending'; }).length;
+  h += '<div class="card"><div class="row between"><h2>Findings from photos and the lot</h2>' + (pend ? '<button class="btn small primary" data-act="acceptPhotos">Accept all ' + pend + '</button>' : '') + '</div><p class="small muted" style="margin-top:0">Problems lower the price; better than typical condition raises it. Accept the ones you agree with.</p>' + ledgerHtml(c, ['photo', 'lot']) + '<button class="btn small" data-act="addItem" data-src="lot" style="margin-top:.4rem">Add a lot finding</button></div>';
   var checks = c.checks || {};
   h += '<div class="card"><h2>Lot checklist</h2>' + LOT_CHECKS.map(function (it, i) {
     var s = checks[i] || 'unknown';
@@ -1088,6 +1096,20 @@ function tabLot(c) {
   h += '<div class="card"><h2>Notes</h2><textarea id="noteIn" rows="3" placeholder="What you noticed, what the salesperson said, test drive impressions..."></textarea><div class="row" style="margin-top:.4rem"><button class="btn" data-act="addNote">Add note</button></div>' +
     notes.map(function (x) { return '<div class="li"><div><div class="small muted">' + fmtDate(x.at) + '</div><div style="white-space:pre-wrap">' + esc(x.text) + '</div></div><div><button class="btn small danger" data-act="delNote" data-uid="' + x.uid + '" aria-label="Delete note">&times;</button></div></div>'; }).join('') + '</div>';
   return h;
+}
+
+function conditionCard(c, compact) {
+  var lc = c.lotCondition, items = live(c.ledger).filter(function (x) { return x.source === 'photo' || x.source === 'lot'; });
+  if (!lc && !items.length) return '';
+  var acc = items.filter(function (x) { return x.status === 'accepted'; }), down = 0, up = 0;
+  acc.forEach(function (x) { if (+x.sign > 0) up += C.chosen(x); else down += C.chosen(x); });
+  var pend = items.filter(function (x) { return x.status === 'pending'; }).length, net = up - down, asking = c.listing.askingPrice, n = nums(c);
+  var h = '<div class="card"><div class="row between"><h2>Condition vs price</h2>' + (lc && lc.grade ? '<span class="pill ' + (lc.grade === 'Excellent' || lc.grade === 'Good' ? 'green' : lc.grade === 'Poor' ? 'red' : 'amber') + '">' + lc.grade + ' condition</span>' : '') + '</div>';
+  if (lc && lc.vsPrice) h += '<p style="margin:.2rem 0 .5rem">' + esc(lc.vsPrice) + '</p>';
+  h += '<div class="grid3 small"><div><div class="muted">Asking</div><b>' + money(asking) + '</b></div><div><div class="muted">Fair range</div><b>' + (n.pr.fairLow != null ? money(n.pr.fairLow) + ' to ' + money(n.pr.fairHigh) : '--') + '</b></div><div><div class="muted">Lot adjustments</div><b class="' + (net < 0 ? 'walk' : net > 0 ? 'tgt' : '') + '">' + (net ? (net > 0 ? '+' : '-') + money(Math.abs(net)) : '$0') + '</b></div></div>';
+  if (n.target && asking) { var gap = asking - n.target.price; h += '<p class="small" style="margin:.5rem 0 0">With ' + plural(acc.length, 'accepted finding') + ', your Target vehicle price is <b class="tgt">' + money(n.target.price) + '</b>, ' + (gap > 0 ? money(gap) + ' under asking.' : money(-gap) + ' over asking.') + '</p>'; }
+  if (pend) h += '<p class="small" style="margin:.3rem 0 0"><span class="pill amber">' + pend + ' waiting</span> ' + (compact ? '<a href="#car/' + c.uid + '/lot">Review them on the Lot tab</a>.' : 'Review them below.') + '</p>';
+  return h + '</div>';
 }
 
 /* ---------- inspection tab ---------- */
@@ -1543,24 +1565,37 @@ async function runFees(c) {
 }
 
 /* ---------- lot photos ---------- */
-var FIND_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","photo":number,"severity":"low|medium|high","costLow":number,"costHigh":number,"confidence":0.0,"note":""}],"checks":[{"item":"","status":"ok|concern|unknown","note":""}],"summary":""}';
+var FIND_SCHEMA = '{"findings":[{"label":"","category":"Safety|Mechanical|Maintenance due|Cosmetic|Tires and brakes|Info","sign":-1 for a problem or 1 for better than typical,"photo":number,"severity":"low|medium|high","costLow":number,"costHigh":number,"confidence":0.0,"note":""}],"checks":[{"item":"","status":"ok|concern|unknown","note":""}],"condition":{"grade":"Excellent|Good|Fair|Poor","vsPrice":"1 or 2 sentences: does the visible condition support the asking price and fair range, and which way should the price move"},"summary":""}';
 async function addPhotos(c, files, shot) {
-  var n = 0;
+  var n = 0, ids = [];
   for (var i = 0; i < files.length; i++) {
     try {
       var p = await fileToPhoto(files[i]), id = uid(), key = c.uid + ':' + id, t = now();
       await DB.put('photos', key, p.blob).catch(function () {});
       c.photos[id] = { uid: id, thumb: p.thumb, caption: shot ? 'Listing screenshot' : '', takenAt: t, blobKey: key, updatedAt: t, deletedAt: 0 };
       if (shot) c.photos[id].listingShot = true;
+      ids.push(id);
       n++;
     } catch (e) { toast(errText(e)); }
   }
   if (n && shot) { c.updatedAt = now(); changed(true); return n; }
   if (n) { if (c.stage === 'listing') { c.stage = 'lot'; } if (c.status === 'considering') c.status = 'visited'; touchCar(c); changed(); toast(plural(n, 'photo') + ' added'); }
+  return ids;
 }
-async function runPhotos(c) {
+function priceContext(c) {
+  var n = nums(c), v = c.listing.extracted || {};
+  return 'Asking price: ' + (c.listing.askingPrice ? money(c.listing.askingPrice) : 'unknown') + '. Miles: ' + (v.miles || 'unknown') + '. Fair dealer retail range: ' + (n.pr.fairLow != null ? money(n.pr.fairLow) + ' to ' + money(n.pr.fairHigh) + ' (middle ' + money(n.pr.fairMid) + ')' : 'not researched yet') + '.';
+}
+function lotPhotos(c, files) {
+  addPhotos(c, files).then(function (ids) {
+    if (!ids || !ids.length) return;
+    var has = false; try { has = !!(window.AppKeys && window.AppKeys.has && window.AppKeys.has()); } catch (e) { has = false; }
+    if (has) runPhotos(c, ids.slice(-6)); else toast('Photos saved. Add your Claude key in Settings to have them inspected.', 5000);
+  });
+}
+async function runPhotos(c, only) {
   var all = live(c.photos).filter(function (p) { return p.blobKey && !p.listingShot; }).sort(function (a, b) { return (b.takenAt || 0) - (a.takenAt || 0); });
-  var sel = all.filter(function (p) { return S.lotSel[p.uid]; });
+  var sel = all.filter(function (p) { return only ? only.indexOf(p.uid) >= 0 : S.lotSel[p.uid]; });
   var use = (sel.length ? sel : all).slice(0, 6);
   if (!use.length) { toast('Add photos on this device first.'); return; }
   busy('photos' + c.uid, true);
@@ -1572,19 +1607,20 @@ async function runPhotos(c) {
       content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(b) } });
     }
     if (!content.length) throw new Error('Those photos are not stored on this device.');
-    content.push({ type: 'text', text: 'Car: ' + c.title + (c.listing.extracted && c.listing.extracted.miles ? ', ' + c.listing.extracted.miles + ' miles' : '') + '.\nYou are helping a buyer inspect this used car on a dealer lot. Report only what is visible: tire wear and sidewall cracks, warning lights on the dash, mismatched or wavy panels, overspray, rust, curb rash, interior wear, fluid leaks. Say when a photo cannot show something. For each finding give a repair cost range for Wichita, Kansas (independent shop labor $120 to $160 an hour, aftermarket parts); use 0 for Info items. Also fill checks for: tires, dash lights, body panels, interior, under hood.' + jsonRule(FIND_SCHEMA) });
+    content.push({ type: 'text', text: 'Car: ' + c.title + (c.listing.extracted && c.listing.extracted.miles ? ', ' + c.listing.extracted.miles + ' miles' : '') + '.\n' + priceContext(c) + '\nYou are helping a buyer inspect this used car on a dealer lot and judge whether its condition supports the price. Report only what is visible: tire wear and sidewall cracks, warning lights on the dash, mismatched or wavy panels, overspray, rust, curb rash, interior wear, fluid leaks, and also anything clearly better than typical for its age and miles (nearly new tires, new brakes visible, unusually clean interior). Problems get sign -1 with a repair cost range for Wichita, Kansas (independent shop labor $120 to $160 an hour, aftermarket parts). Better than typical condition gets sign 1 with the price premium range it justifies against comparable cars; be conservative. Info items cost 0. Say when a photo cannot show something. Fill checks for: tires, dash lights, body panels, interior, under hood, and give an overall condition grade and how it compares with the asking price and fair range.' + jsonRule(FIND_SCHEMA) });
     var res = await askJson({ tier: 'sonnet', maxTokens: 10000, analysis: true, content: content });
     var f = C.normalizeFindings(res.obj), added = 0;
     f.findings.forEach(function (x) {
       if (x.category === 'Info' && !x.costHigh) return;
       var ph = x.photo && use[x.photo - 1];
-      addLedger(c, { source: 'photo', label: x.label, category: x.category, sign: -1, costLow: x.costLow, costHigh: x.costHigh, safety: x.safety, evidence: (ph ? 'Photo ' + x.photo + '. ' : '') + (x.note || '') });
+      addLedger(c, { source: 'photo', label: x.label, category: x.category, sign: x.sign, costLow: x.costLow, costHigh: x.costHigh, safety: x.safety, evidence: (ph ? 'Photo ' + x.photo + '. ' : '') + (x.note || '') });
       added++;
     });
     var t = now(); use.forEach(function (p) { p.analyzedAt = t; p.updatedAt = t; });
     c.lotSummary = f.summary + (f.checks.length ? ' Checks: ' + f.checks.map(function (k) { return k.item + ' ' + k.status; }).join(', ') + '.' : '');
+    if (f.condition) c.lotCondition = { grade: f.condition.grade, vsPrice: f.condition.vsPrice, at: t };
     touchCar(c); S.lotSel = {}; changed(true);
-    toast(added ? plural(added, 'finding') + ' added for review' : 'No priced issues visible in those photos.');
+    toast(added ? plural(added, 'finding') + ' ready. Accept the ones you agree with to move the price.' : 'No priced issues visible in those photos.', 5000);
   } catch (e) { fail(e); }
   finally { busy('photos' + c.uid, false); }
 }
@@ -1797,6 +1833,7 @@ function act(b) {
     case 'quickParse': quickParse(c); break;
     case 'research': runResearch(c); break;
     case 'analyzePhotos': runPhotos(c); break;
+    case 'acceptPhotos': live(c.ledger).forEach(function (x) { if (x.source === 'photo' && x.status === 'pending') { x.status = 'accepted'; touchItem(c, x); } }); changed(); break;
     case 'viewPhoto': viewPhoto(c, c.photos[u]); break;
     case 'check': c.checks = c.checks || {}; var i = b.getAttribute('data-i'), v = b.getAttribute('data-v'); c.checks[i] = c.checks[i] === v ? 'unknown' : v; touchCar(c); changed(); break;
     case 'addNote': var tx = ($('#noteIn') || {}).value || ''; if (!tx.trim()) { toast('Type a note first.'); return; } var nid = uid(); c.notes[nid] = { uid: nid, text: tx.trim(), at: now(), updatedAt: now(), deletedAt: 0 }; c.updatedAt = now(); changed(); break;
@@ -1832,7 +1869,7 @@ $('#view').addEventListener('change', function (e) {
   if (el.id === 'gSort') { S.sort = el.value; render(); return; }
   if (el.id === 'gFilter') { S.filter = el.value; render(); return; }
   if (el.id === 'shotIn') { var sf = Array.prototype.slice.call(el.files || []).slice(0, 6); el.value = ''; if (sf.length) addPhotos(c, sf, true).then(function (k) { if (k) { c.listing.readFailed = false; touchG(c, 'listing'); changed(); toast(plural(k, 'screenshot') + ' added. Tap Extract details.'); } }); return; }
-  if (el.id === 'photoIn') { var fl = Array.prototype.slice.call(el.files || []); el.value = ''; if (fl.length) addPhotos(c, fl); return; }
+  if (el.id === 'photoIn' || el.id === 'photoInO') { var fl = Array.prototype.slice.call(el.files || []); el.value = ''; if (fl.length) lotPhotos(c, fl); return; }
   if (el.id === 'hitOtd') { c.hitOtd = C.num(el.value); touchCar(c); persist(); if (window.Sync) Sync.dirty(); return; }
   if (el.hasAttribute('data-sel')) { var su = el.getAttribute('data-sel'); if (el.checked) S.lotSel[su] = 1; else delete S.lotSel[su]; render(); return; }
   if (!c) return;

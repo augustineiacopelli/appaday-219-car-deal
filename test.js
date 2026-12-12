@@ -155,6 +155,9 @@ t('normalizeFindings categories and costs', function () {
   assert.strictEqual(f.findings[0].category, 'Tires and brakes'); assert.strictEqual(f.findings[0].costLow, 250); assert.strictEqual(f.findings[0].costHigh, 400);
   assert.strictEqual(f.findings[1].category, 'Mechanical'); assert.strictEqual(f.findings[1].costHigh, 1800);
   assert.strictEqual(f.findings[2].costHigh, 0); assert(f.findings[3].safety); assert.strictEqual(f.findings[3].costLow, 600);
+  assert.strictEqual(f.findings[0].sign, -1);
+  var g = C.normalizeFindings({ findings: [{ label: 'Nearly new tires', category: 'Tires', sign: 1, costLow: 200, costHigh: 400 }, { label: 'Airbag', category: 'Safety', sign: 1, cost: 300 }], condition: { grade: 'very good', vsPrice: 'Cleaner than most comps.' } });
+  assert.strictEqual(g.findings[0].sign, 1); assert.strictEqual(g.findings[1].sign, -1, 'safety always deducts'); assert.strictEqual(g.condition.grade, 'Good'); assert.strictEqual(C.normalizeFindings({}).condition, null);
 });
 t('normalizeFees', function () { var f = C.normalizeFees({ taxRate: 0.0875, confidence: 'high', sources: [{ title: 'KDOR', url: 'https://ksrevenue.gov' }, 'nope'] }); near(f.taxRate, 8.75, 0.0001); assert.strictEqual(f.confidence, 'High'); assert.strictEqual(f.sources.length, 1); });
 t('normalizeExtract with hints', function () {
