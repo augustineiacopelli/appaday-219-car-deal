@@ -209,4 +209,35 @@ t('shareText and otdRequest', function () {
   var s = C.shareText(c); assert(/Target: \$/.test(s)); assert(/45,000/.test(s)); assert(/VIN 7FARW2H86ME012345/.test(C.otdRequest(c)));
 });
 
+/* ---------- comp links and radius ---------- */
+t('listingLink tells single listings from search pages', function () {
+  var L = C.listingLink;
+  [['https://www.cars.com/vehicledetail/1234abcd-5678/', 'listing'], ['https://www.cars.com/shopping/results/?makes[]=honda&zip=67202', 'search'],
+   ['https://www.cargurus.com/details/466449833', 'listing'], ['https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?zip=67202#listing=399112233', 'listing'],
+   ['https://www.cargurus.com/Cars/l-Used-Honda-CR-V-d590', 'search'], ['https://www.autotrader.com/cars-for-sale/vehicle/712345678', 'listing'],
+   ['https://www.autotrader.com/cars-for-sale/all-cars/honda/cr-v/wichita-ks', 'search'], ['https://www.carmax.com/car/25123456', 'listing'],
+   ['https://www.carmax.com/cars/honda/cr-v', 'search'], ['https://www.carvana.com/vehicle/2876543', 'listing'], ['https://www.carvana.com/cars/honda-cr-v', 'search'],
+   ['https://www.edmunds.com/honda/cr-v/2021/vin/7FARW2H86ME012345/', 'listing'], ['https://www.edmunds.com/inventory/srp.html?make=honda', 'search'],
+   ['https://www.smithmotors.com/used/Honda/2021-Honda-CR-V-wichita-ks-7FARW2H86ME012345', 'listing'], ['https://www.smithmotors.com/used-inventory/index.htm?make=Honda', 'search'],
+   ['https://dealer.example/vehicle-details/2021-honda-cr-v-ex-l-id-12345678', 'listing'], ['not a url', '']
+  ].forEach(function (p) { assert.strictEqual(L(p[0]), p[1], p[0]); });
+});
+t('screenComps drops search pages, missing links, duplicates and far comps', function () {
+  var center = { lat: 37.69, lon: -97.34 }, places = { '67207': { lat: 37.66, lon: -97.23 }, '80202': { lat: 39.75, lon: -104.99 } };
+  var r = C.screenComps([
+    { title: 'A', price: 1, url: 'https://www.cars.com/vehicledetail/abc12345/', zip: '67207' },
+    { title: 'B', price: 1, url: 'https://www.cars.com/shopping/results/?zip=67202' },
+    { title: 'C', price: 1, url: '' },
+    { title: 'D', price: 1, url: 'https://www.carmax.com/car/25123456', zip: '80202', distance: 20 },
+    { title: 'E', price: 1, url: 'https://www.cars.com/vehicledetail/abc12345/?ref=x' },
+    { title: 'F', price: 1, url: 'https://www.carvana.com/vehicle/2876543', distance: 250 },
+    { title: 'G', price: 1, url: 'https://www.carvana.com/vehicle/2876544' }
+  ], { radius: 200, center: center, places: places });
+  assert.strictEqual(r.used.map(function (c) { return c.title; }).join(), 'A,G');
+  assert.strictEqual(r.used[0].distanceFrom, 'zip'); assert(r.used[0].distance < 15);
+  var why = {}; r.excluded.forEach(function (c) { why[c.title] = c.why; });
+  assert(/Search/.test(why.B)); assert(/No direct/.test(why.C)); assert(/Outside 200/.test(why.D)); assert(/Duplicate/.test(why.E)); assert(/Outside/.test(why.F));
+  assert.strictEqual(C.capConfidence('High', 2), 'Low'); assert.strictEqual(C.capConfidence('High', 4), 'Medium'); assert.strictEqual(C.capConfidence('High', 7), 'High');
+  assert.strictEqual(C.normalizeMarket({ comps: [{ title: 'x', price: 2, zip: 'Wichita KS 67207', vin: '7farw2h86me012345' }] }).comps[0].vin, '7FARW2H86ME012345');
+});
 console.log(passed + ' tests passed' + (process.exitCode ? ', with failures above' : ''));

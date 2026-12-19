@@ -516,8 +516,9 @@ var CORE = (function () {
     else if (have.length === 1) { low = mid = high = have[0]; }
     var comps = (Array.isArray(o.comps) ? o.comps : []).map(function (c) {
       c = c || {};
-      return { title: str(c.title, 160), price: num(c.price), miles: num(c.miles), distance: num(c.distance), url: /^https?:\/\//.test(str(c.url)) ? str(c.url, 500) : '', source: str(c.source, 60) };
-    }).filter(function (c) { return c.title || c.price != null; }).slice(0, 15);
+      var z = /\b(\d{5})\b/.exec(str(c.zip)), v = /\b([A-HJ-NPR-Z0-9]{17})\b/i.exec(str(c.vin));
+      return { title: str(c.title, 160), price: num(c.price), miles: num(c.miles), distance: num(c.distance), url: /^https?:\/\//.test(str(c.url)) ? cleanUrl(str(c.url, 800)).slice(0, 500) : '', source: str(c.source, 60), zip: z ? z[1] : '', location: str(c.location || c.city, 80), vin: v ? v[1].toUpperCase() : '' };
+    }).filter(function (c) { return c.title || c.price != null; }).slice(0, 20);
     function book(b) { b = b || {}; return { tradeIn: num(b.tradeIn), privateParty: num(b.privateParty), dealerRetail: num(b.dealerRetail), where: str(b.where || b.source, 200) }; }
     var adj = (Array.isArray(o.adjustments) ? o.adjustments : []).map(function (a) {
       a = a || {}; var c = normItemCost(a), sign = num(a.sign);
@@ -638,6 +639,61 @@ var CORE = (function () {
   function blockedHost(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(String(u || '')); if (!m) return ''; var h = m[1].toLowerCase(); for (var k in BLOCKED) if (h === k || h.slice(-k.length - 1) === '.' + k) return BLOCKED[k]; return ''; }
   function bareUrl(t) { var s = String(t || '').trim(); return /^https?:\/\/\S+$/i.test(s) ? s : ''; }
 
+  /* ---------- comp links and distance ---------- */
+  var VIN_RE = /(^|[^A-Za-z0-9])[A-HJ-NPR-Z0-9]{17}([^A-Za-z0-9]|$)/i;
+  var SITE_RULES = [
+    ['cars.com', /\/vehicledetail\/[\w-]{6,}/i],
+    ['cargurus.com', /\/details\/\d{5,}|[#?&](listing|inventorylisting|listingid)=\d{5,}/i],
+    ['autotrader.com', /\/cars-for-sale\/vehicle(details\.xhtml\?.*listingid=\d+|\/\d{5,})/i],
+    ['kbb.com', /\/cars-for-sale\/vehicle\/\d{5,}/i],
+    ['carmax.com', /\/car\/\d{6,}/i],
+    ['carvana.com', /\/vehicle\/\d{5,}/i],
+    ['truecar.com', /\/listing(s)?\/[\w-]{8,}/i],
+    ['edmunds.com', /\/vin\/[A-HJ-NPR-Z0-9]{17}|[?&]vin=[A-HJ-NPR-Z0-9]{17}/i],
+    ['autolist.com', /[?&#]vin=[A-HJ-NPR-Z0-9]{17}|\/[A-HJ-NPR-Z0-9]{17}/i],
+    ['carfax.com', /\/vehicle\/[A-HJ-NPR-Z0-9]{17}/i],
+    ['craigslist.org', /\/\d{8,}\.html/i],
+    ['facebook.com', /\/marketplace\/item\/\d+/i]
+  ];
+  var SEARCHY = /\/(search|srp|results?|shopping|for-sale|cars-for-sale\/all-cars|cars-for-sale\/used-cars|used-cars-for-sale|searchresults|inventory\/?$|used-inventory\/?$|new-inventory|l-used|inventorylisting\/viewdetailsfilter)|[?&](make|model|zip|maxprice|minprice|bodystyle|year|radius|distance|searchid|q|keyword)=/i;
+  /* 'listing' = a single car's page, 'search' = a results or category page, '' = not a URL */
+  function listingLink(u) {
+    var s = String(u || '').trim(), m = /^https?:\/\/([^\/?#]+)([^#]*)(#.*)?$/i.exec(s);
+    if (!m) return '';
+    var h = m[1].toLowerCase().replace(/^www\./, ''), rest = m[2] + (m[3] || '');
+    for (var i = 0; i < SITE_RULES.length; i++) {
+      var k = SITE_RULES[i][0];
+      if (h === k || h.slice(-k.length - 1) === '.' + k) return SITE_RULES[i][1].test(rest) ? 'listing' : 'search';
+    }
+    if (VIN_RE.test(rest)) return 'listing';
+    if (/\/(vdp|vehicle-details?|vehicledetails|used-vehicle|inventory\/used|used)\/[^?#]*\d{5,}/i.test(rest) || /[?&](vin|stock|stocknumber|vehicleid|listingid)=[\w-]{5,}/i.test(rest)) return 'listing';
+    if (/\/(used|certified|pre-owned)[\w-]*\/(19|20)\d\d-[\w-]+-[\w-]*\d{5,}/i.test(rest)) return 'listing';
+    return 'search';
+  }
+  function miles(a, b) {
+    if (!a || !b || a.lat == null || b.lat == null) return null;
+    var R = 3958.8, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(2 * R * Math.asin(Math.sqrt(x)));
+  }
+  /* opts: { radius, center:{lat,lon}, places:{zip:{lat,lon}} } -> { used, excluded } with reason on each excluded comp */
+  function screenComps(comps, opts) {
+    opts = opts || {}; var radius = num(opts.radius) || 200, places = opts.places || {}, used = [], excluded = [], seen = {};
+    (comps || []).forEach(function (c0) {
+      var c = clone(c0), kind = listingLink(c.url);
+      var d = c.zip && places[c.zip] ? miles(opts.center, places[c.zip]) : null;
+      if (d != null) { c.distance = d; c.distanceFrom = 'zip'; } else if (c.distance != null) c.distanceFrom = 'reported';
+      var key = (c.vin || '') + '|' + (c.url || '').replace(/[?#].*$/, '').toLowerCase();
+      if (!c.url) c.why = 'No direct listing link';
+      else if (kind !== 'listing') c.why = 'Search or results page, not a single car';
+      else if (seen[key]) c.why = 'Duplicate';
+      else if (c.distance != null && c.distance > radius) c.why = 'Outside ' + radius + ' mi (' + c.distance + ' mi)';
+      if (c.why) excluded.push(c); else { seen[key] = 1; used.push(c); }
+    });
+    return { used: used, excluded: excluded };
+  }
+  function capConfidence(conf, n) { if (n < 3) return 'Low'; if (n < 6 && conf === 'High') return 'Medium'; return conf; }
+
   /* ---------- text builders ---------- */
   function carTitle(v) { v = v || {}; return [v.year, v.make, v.model, v.trim].filter(Boolean).join(' ').trim(); }
   function csvCell(v) { var s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
@@ -665,7 +721,7 @@ var CORE = (function () {
     otd: otd, maxPriceForOtd: maxPriceForOtd, chosen: chosen, ledgerTotals: ledgerTotals, fair: fair, pricing: pricing, numbers: numbers, clampCounter: clampCounter,
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
-    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory,
+    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory, listingLink: listingLink, miles: miles, screenComps: screenComps, capConfidence: capConfidence,
     cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
@@ -676,7 +732,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-12.6';
+var APP_VERSION = '2026-12-19.1';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -728,7 +784,7 @@ var S = {
   meta: lsGet(LS_META, {}),
   carUid: null, tab: 'overview', sort: 'updated', filter: 'active', busy: {}, lotSel: {}
 };
-var SET_DEFAULTS = { syncUrl: '', syncPass: '', tier: 'sonnet', maxSearches: 6, maxFetches: 4, consentSeen: false };
+var SET_DEFAULTS = { syncUrl: '', syncPass: '', tier: 'sonnet', maxSearches: 6, maxFetches: 4, radius: 200, consentSeen: false };
 for (var k in SET_DEFAULTS) if (S.set[k] === undefined) S.set[k] = SET_DEFAULTS[k];
 function saveSet() { lsSet(LS_SET, S.set); }
 function saveMeta() { lsSet(LS_META, S.meta); }
@@ -1067,11 +1123,14 @@ function tabListing(c) {
   } else h += '<p class="small muted">No range yet. Research the market, or type KBB or Edmunds values in Manual values below.</p>';
   if (M.noTools) h += '<div class="callout amber">Web search was not available for this key, so this range came from Claude\'s general knowledge only. Treat it as a rough guide and enter real values below.</div>';
   h += '<div class="row"><button class="btn primary" data-act="research"' + (busyR ? ' disabled' : '') + '>' + (busyR ? '<span class="spin"></span> Researching (about a minute)...' : ICON.spark + (M.researchedAt ? ' Re-research market' : ' Research market')) + '</button>' +
-    '<span class="small muted">Uses up to ' + S.set.maxSearches + ' web searches ($0.01 each) plus tokens.</span></div>';
+    '<span class="small muted">Uses up to ' + S.set.maxSearches + ' web searches ($0.01 each) plus tokens.</span></div>' +
+    '<div class="row" style="margin-top:.5rem;align-items:flex-end"><div style="max-width:11rem"><label class="lbl" for="mRadius">Comp radius (miles)</label><input type="number" id="mRadius" min="10" max="1000" inputmode="numeric" data-bind="market.radius" data-type="num" value="' + esc(M.radius != null ? M.radius : '') + '" placeholder="' + esc(S.set.radius || 200) + '"></div><span class="small muted">Measured from the car (ZIP ' + esc(carZip(c)) + '). Only direct links to single listings inside this radius count as comps.</span></div>';
   if ((M.comps || []).length) {
     h += '<h3 style="margin-top:.8rem">Comparable listings</h3><div class="scrollx"><table class="t"><thead><tr><th>Listing</th><th class="n">Price</th><th class="n">Miles</th><th class="n">Distance</th></tr></thead><tbody>' +
-      M.comps.map(function (x) { return '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || 'Listing') + '</a>' : esc(x.title)) + (x.source ? ' <span class="tiny muted">' + esc(x.source) + '</span>' : '') + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + (x.miles != null ? commas(x.miles) : '') + '</td><td class="n">' + (x.distance != null ? x.distance + ' mi' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  }
+      M.comps.map(function (x) { return '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || 'Listing') + '</a>' : esc(x.title)) + (x.source ? ' <span class="tiny muted">' + esc(x.source) + '</span>' : '') + (x.location ? '<div class="tiny muted">' + esc(x.location) + '</div>' : '') + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + (x.miles != null ? commas(x.miles) : '') + '</td><td class="n">' + (x.distance != null ? x.distance + ' mi' + (x.distanceFrom === 'reported' ? '*' : '') : '?') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (M.comps.some(function (x) { return x.distanceFrom !== 'zip'; }) ? '<p class="tiny muted" style="margin:.2rem 0">* distance as reported by the site; ? means no location was given.</p>' : '');
+  } else if (M.researchedAt) h += '<div class="callout amber" style="margin-top:.6rem">No comps with a direct listing link inside ' + (M.radius || compRadius(c)) + ' mi. Widen the radius or re-research.</div>';
+  if ((M.excludedComps || []).length) h += '<details style="margin-top:.4rem"><summary class="small"><b>Left out (' + M.excludedComps.length + ')</b> <span class="muted">search pages, missing links or too far</span></summary><ul class="small">' + M.excludedComps.map(function (x) { return '<li>' + esc(x.title || 'Listing') + (x.price != null ? ', ' + money(x.price) : '') + ' <span class="muted">(' + esc(x.why) + ')</span></li>'; }).join('') + '</ul></details>';
   function bookRow(name, b) {
     b = b || {}; if (b.tradeIn == null && b.privateParty == null && b.dealerRetail == null) return '';
     return '<tr><td>' + name + (b.where ? '<div class="tiny muted">' + esc(b.where) + '</div>' : '') + '</td><td class="n">' + money(b.tradeIn) + '</td><td class="n">' + money(b.privateParty) + '</td><td class="n">' + money(b.dealerRetail) + '</td></tr>';
@@ -1460,13 +1519,25 @@ function jsonRule(schema) { return '\n\nReturn only one JSON object matching thi
 async function zipPlace(zip) {
   if (!/^\d{5}$/.test(zip || '')) return null;
   S.meta.zips = S.meta.zips || {};
-  if (S.meta.zips[zip]) return S.meta.zips[zip];
+  if (S.meta.zips[zip] && S.meta.zips[zip].lat != null) return S.meta.zips[zip];
   var guess = /^6[67]/.test(zip) ? { city: '', region: 'Kansas', ks: true } : null;
   try {
     var r = await fetch('https://api.zippopotam.us/us/' + zip);
-    if (r.ok) { var j = await r.json(), p = j.places && j.places[0]; if (p) { var o = { city: p['place name'], region: p.state, ks: p['state abbreviation'] === 'KS' }; S.meta.zips[zip] = o; saveMeta(); return o; } }
+    if (r.ok) { var j = await r.json(), p = j.places && j.places[0]; if (p) { var o = { city: p['place name'], region: p.state, st: p['state abbreviation'], ks: p['state abbreviation'] === 'KS', lat: C.num(p.latitude), lon: C.num(p.longitude) }; S.meta.zips[zip] = o; saveMeta(); return o; } }
   } catch (e) { /* offline */ }
-  return guess;
+  return S.meta.zips[zip] || guess;
+}
+function compRadius(c) { return C.num(c.market && c.market.radius) || C.num(S.set.radius) || 200; }
+function carZip(c) { return c.listing.dealerZip || c.listing.buyerZip || (S.doc.profile && S.doc.profile.zip) || '67202'; }
+async function screenMarket(c, m) {
+  var center = await zipPlace(carZip(c)), places = {}, zips = [];
+  m.comps.forEach(function (x) { if (x.zip && zips.indexOf(x.zip) < 0) zips.push(x.zip); });
+  for (var i = 0; i < zips.length && i < 15; i++) { var p = await zipPlace(zips[i]); if (p && p.lat != null) places[zips[i]] = p; }
+  var r = C.screenComps(m.comps, { radius: compRadius(c), center: center, places: places });
+  m.comps = r.used; m.excludedComps = r.excluded; m.radius = compRadius(c); m.centerZip = carZip(c);
+  var capped = C.capConfidence(m.confidence, r.used.length);
+  if (capped !== m.confidence) { m.confidenceWhy = 'Only ' + plural(r.used.length, 'comp') + ' with a direct listing link within ' + m.radius + ' mi. ' + (m.confidenceWhy || ''); m.confidence = capped; }
+  return m;
 }
 function busy(key, on) { if (on) S.busy[key] = 1; else delete S.busy[key]; render(); }
 function fail(e) { toast(errText(e), e && e.noKey ? 6000 : 5000); }
@@ -1547,11 +1618,11 @@ function quickParse(c) {
 }
 
 /* ---------- market research ---------- */
-var MARKET_SCHEMA = '{"fairLow":number,"fairMid":number,"fairHigh":number,"confidence":"High|Medium|Low","confidenceWhy":"one line","comps":[{"title":"","price":number,"miles":number,"distance":number|null,"url":"","source":"site name"}],"kbb":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":"page or article where you saw it"},"edmunds":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":""},"adjustments":[{"label":"","category":"Market","sign":1 or -1,"costLow":number,"costHigh":number,"evidence":""}],"notes":"short notes for the buyer","sources":[{"title":"","url":""}]}';
+var MARKET_SCHEMA = '{"fairLow":number,"fairMid":number,"fairHigh":number,"confidence":"High|Medium|Low","confidenceWhy":"one line","comps":[{"title":"","price":number,"miles":number,"vin":"","zip":"5 digits","location":"City, ST","distance":number|null,"url":"direct listing page","source":"site name"}],"kbb":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":"page or article where you saw it"},"edmunds":{"tradeIn":number|null,"privateParty":number|null,"dealerRetail":number|null,"where":""},"adjustments":[{"label":"","category":"Market","sign":1 or -1,"costLow":number,"costHigh":number,"evidence":""}],"notes":"short notes for the buyer","sources":[{"title":"","url":""}]}';
 async function runResearch(c) {
   var v = c.listing.extracted || {}, title = C.carTitle(v) || c.title;
   if (!title || title === 'New car') { toast('Add at least the year, make and model first.'); return; }
-  var zip = c.listing.buyerZip || (S.doc.profile && S.doc.profile.zip) || c.listing.dealerZip || '67202';
+  var zip = carZip(c), radius = compRadius(c);
   busy('research' + c.uid, true);
   try {
     var place = await zipPlace(zip), loc = { type: 'approximate', country: 'US' };
@@ -1561,12 +1632,13 @@ async function runResearch(c) {
     var facts = { vehicle: v, askingPrice: c.listing.askingPrice, sellerType: c.listing.sellerType, sellerName: c.listing.sellerName, dealerZip: c.listing.dealerZip, listingUrl: c.listing.url || null, redFlags: c.listing.redFlags || [] };
     var res = await askJson({ tier: tierOf('research'), maxTokens: 16000, analysis: true, tools: tools,
       system: 'You are a used car pricing researcher helping a buyer negotiate. Today is ' + new Date().toDateString() + '. Search the web for comparable listings and published values, then estimate a fair dealer retail price range for this exact car. Be honest about uncertainty. KBB and Edmunds valuation tools usually need a browser, so record their figures only when you see them in page text or articles, and say where.',
-      content: 'Car: ' + title + '\nBuyer ZIP: ' + zip + (place && place.city ? ' (' + place.city + ', ' + place.region + ')' : '') + ', search radius about 150 miles.\nFacts from the listing: ' + JSON.stringify(facts) + (c.listing.url ? '\nThe listing itself is at ' + c.listing.url + ' (fetch it only if useful).' : '') +
-        '\n\nSteps:\n1. Find 4 to 10 comparable listings: same generation, trim within one level, miles within about 25 percent, preferring Cars.com, CarGurus, Autotrader, CarMax, Carvana and local dealer sites. Record title, price, miles, distance if shown, link and site.\n2. Note any KBB or Edmunds figures you find in text.\n3. Estimate fairLow, fairMid and fairHigh as a dealer retail VEHICLE price before tax and fees for this car.\n4. Propose signed adjustments for this car versus the comps (miles, options, accident or title history, CPO, condition notes in the listing). sign 1 adds value, -1 deducts; give a cost range.\n5. confidence: High with 6 or more close comps, Medium with 3 to 5 or a wide spread, Low with fewer or when inferred. One line why.' + jsonRule(MARKET_SCHEMA) });
+      content: 'Car: ' + title + '\nThis car is located at ZIP ' + zip + (place && place.city ? ' (' + place.city + ', ' + place.region + ')' : '') + '. Search radius: ' + radius + ' miles from that ZIP. Do not use comps farther than ' + radius + ' miles away.\nFacts from the listing: ' + JSON.stringify(facts) + (c.listing.url ? '\nThe listing itself is at ' + c.listing.url + ' (fetch it only if useful).' : '') +
+        '\n\nSteps:\n1. Find 4 to 10 comparable listings: same generation, trim within one level, miles within about 25 percent, preferring Cars.com, CarGurus, Autotrader, CarMax, Carvana and local dealer sites. For every comp the url MUST be the direct page for that one car (a vehicle detail page), such as cars.com/vehicledetail/..., autotrader.com/cars-for-sale/vehicle/..., cargurus.com/details/..., carmax.com/car/..., carvana.com/vehicle/..., or a dealer page whose address contains the VIN or stock number. Use only URLs you actually saw in search results or fetched pages; never make one up. Never give a search results, category, make/model or inventory list page; if you only have a results page, search again for the individual listing, and drop the comp if you cannot find its own page. Record title, price, miles, VIN if shown, the seller ZIP and city, distance in miles from ZIP ' + zip + ', link and site. National online sellers (Carvana, CarMax shipping) count only if the car sits within the radius.\n2. Note any KBB or Edmunds figures you find in text.\n3. Estimate fairLow, fairMid and fairHigh as a dealer retail VEHICLE price before tax and fees for this car.\n4. Propose signed adjustments for this car versus the comps (miles, options, accident or title history, CPO, condition notes in the listing). sign 1 adds value, -1 deducts; give a cost range.\n5. confidence: High with 6 or more close comps, Medium with 3 to 5 or a wide spread, Low with fewer or when inferred. One line why.' + jsonRule(MARKET_SCHEMA) });
     var m = C.normalizeMarket(res.obj), srcs = sourcesFrom(res.blocks);
     m.sources.forEach(function (s) { if (!srcs.some(function (x) { return x.url === s.url; })) srcs.push(s); });
     m.comps.forEach(function (x) { if (x.url && !srcs.some(function (s) { return s.url === x.url; })) srcs.push({ title: x.title, url: x.url }); });
     m.sources = srcs.slice(0, 30);
+    await screenMarket(c, m);
     if (res.noTools) { m.confidence = 'Low'; m.confidenceWhy = 'Web search was not available, so this is from general knowledge. ' + (m.confidenceWhy || ''); }
     applyMarket(c, m, res);
     toast('Market range updated.');
@@ -1575,7 +1647,7 @@ async function runResearch(c) {
 }
 function applyMarket(c, m, res) {
   var M = c.market, man = M.manual || { fairLow: null, fairMid: null, fairHigh: null };
-  ['fairLow', 'fairMid', 'fairHigh', 'confidence', 'confidenceWhy', 'comps', 'kbb', 'edmunds', 'notes', 'sources'].forEach(function (k) { M[k] = m[k]; });
+  ['fairLow', 'fairMid', 'fairHigh', 'confidence', 'confidenceWhy', 'comps', 'excludedComps', 'centerZip', 'kbb', 'edmunds', 'notes', 'sources'].forEach(function (k) { M[k] = m[k]; });
   M.manual = man; M.researchedAt = now(); M.model = window.AppModels && window.AppModels.label ? window.AppModels.label(window.AppModels.tier ? window.AppModels.tier(res.model) : 'sonnet') : '';
   M.noTools = !!res.noTools;
   touchG(c, 'market');
@@ -2015,6 +2087,7 @@ function openSettings() {
     '<div class="sec"><h3>Claude</h3><div id="keyMount"></div><label class="lbl" for="stTier">Model for research, inspection and coaching</label><select id="stTier">' +
     '<option value="sonnet" data-model-tier="sonnet" data-note="balanced"' + (S.set.tier !== 'opus' ? ' selected' : '') + '>Sonnet</option><option value="opus" data-model-tier="opus" data-note="sharpest, costs more"' + (S.set.tier === 'opus' ? ' selected' : '') + '>Opus</option></select>' +
     '<div class="grid2"><div><label class="lbl" for="stSearch">Max web searches per research</label><input type="number" id="stSearch" min="1" max="10" value="' + esc(S.set.maxSearches) + '"></div><div><label class="lbl" for="stFetch">Max page reads per research</label><input type="number" id="stFetch" min="0" max="8" value="' + esc(S.set.maxFetches) + '"></div></div>' +
+    '<div class="grid2"><div><label class="lbl" for="stRadius">Default comp radius (miles from the car)</label><input type="number" id="stRadius" min="10" max="1000" value="' + esc(S.set.radius || 200) + '"></div></div>' +
     '<p class="small muted">Web searches cost $10 per 1,000 plus tokens; page reads cost tokens only.</p></div>' +
     '<div class="sec"><h3>Home and defaults</h3><div class="grid2"><div><label class="lbl" for="stZip">Home ZIP</label><input type="text" id="stZip" inputmode="numeric" value="' + esc(P.zip || '') + '" placeholder="67202"></div><div><label class="lbl" for="stDoc">Default doc fee</label><input type="text" id="stDoc" inputmode="decimal" value="' + esc(d.docFee) + '"></div>' +
     '<div><label class="lbl" for="stTax">Default tax rate %</label><input type="text" id="stTax" inputmode="decimal" value="' + esc(d.taxRate) + '"></div><div><label class="lbl" for="stReg">Registration estimate</label><input type="text" id="stReg" inputmode="decimal" value="' + esc(d.registrationFee) + '"></div>' +
@@ -2042,6 +2115,7 @@ function openSettings() {
   el.addEventListener('change', function (e) {
     var id = e.target.id;
     if (id === 'stTier') { S.set.tier = e.target.value; saveSet(); }
+    else if (id === 'stRadius') { S.set.radius = Math.max(10, Math.min(1000, +e.target.value || 200)); saveSet(); render(); }
     else if (id === 'stSearch') { S.set.maxSearches = Math.max(1, Math.min(10, +e.target.value || 6)); saveSet(); }
     else if (id === 'stFetch') { S.set.maxFetches = Math.max(0, Math.min(8, +e.target.value || 0)); saveSet(); }
     else if (['stZip', 'stDoc', 'stTax', 'stReg', 'stTitle', 'pqL', 'pqA', 'pqT'].indexOf(id) >= 0) saveProfile();
