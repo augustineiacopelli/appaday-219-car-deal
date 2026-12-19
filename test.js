@@ -223,7 +223,7 @@ t('listingLink tells single listings from search pages', function () {
   ].forEach(function (p) { assert.strictEqual(L(p[0]), p[1], p[0]); });
 });
 t('screenComps drops search pages, missing links, duplicates and far comps', function () {
-  var center = { lat: 37.69, lon: -97.34 }, places = { '67207': { lat: 37.66, lon: -97.23 }, '80202': { lat: 39.75, lon: -104.99 } };
+  var center = { lat: 37.69, lon: -97.34 }, places = { '67207': { lat: 37.66, lon: -97.23 }, '80202': { lat: 39.75, lon: -104.99 }, 'derby|ks': { lat: 37.55, lon: -97.27 } };
   var r = C.screenComps([
     { title: 'A', price: 1, url: 'https://www.cars.com/vehicledetail/abc12345/', zip: '67207' },
     { title: 'B', price: 1, url: 'https://www.cars.com/shopping/results/?zip=67202' },
@@ -231,12 +231,15 @@ t('screenComps drops search pages, missing links, duplicates and far comps', fun
     { title: 'D', price: 1, url: 'https://www.carmax.com/car/25123456', zip: '80202', distance: 20 },
     { title: 'E', price: 1, url: 'https://www.cars.com/vehicledetail/abc12345/?ref=x' },
     { title: 'F', price: 1, url: 'https://www.carvana.com/vehicle/2876543', distance: 250 },
-    { title: 'G', price: 1, url: 'https://www.carvana.com/vehicle/2876544' }
+    { title: 'G', price: 1, url: 'https://www.carvana.com/vehicle/2876544', location: 'Derby, KS' },
+    { title: 'H', price: 1, url: 'https://www.carvana.com/vehicle/2876545', distance: 5 }
   ], { radius: 200, center: center, places: places });
   assert.strictEqual(r.used.map(function (c) { return c.title; }).join(), 'A,G');
   assert.strictEqual(r.used[0].distanceFrom, 'zip'); assert(r.used[0].distance < 15);
   var why = {}; r.excluded.forEach(function (c) { why[c.title] = c.why; });
-  assert(/Search/.test(why.B)); assert(/No direct/.test(why.C)); assert(/Outside 200/.test(why.D)); assert(/Duplicate/.test(why.E)); assert(/Outside/.test(why.F));
+  assert(/Search/.test(why.B)); assert(/No direct/.test(why.C)); assert(/Outside 200/.test(why.D)); assert(/Duplicate/.test(why.E)); assert(/Location unknown/.test(why.F)); assert(/Location unknown/.test(why.H)); assert.strictEqual(r.used[1].distanceFrom, 'city');
+  assert(/unknown/.test(C.screenComps([{ title: 'A', url: 'https://www.cars.com/vehicledetail/abc12345/', zip: '67207' }], { center: null, places: places }).excluded[0].why));
+  assert.strictEqual(C.cityKey('Derby, KS 67037'), 'derby|ks'); assert.strictEqual(C.cityKey('Derby'), '');
   assert.strictEqual(C.capConfidence('High', 2), 'Low'); assert.strictEqual(C.capConfidence('High', 4), 'Medium'); assert.strictEqual(C.capConfidence('High', 7), 'High');
   assert.strictEqual(C.normalizeMarket({ comps: [{ title: 'x', price: 2, zip: 'Wichita KS 67207', vin: '7farw2h86me012345' }] }).comps[0].vin, '7FARW2H86ME012345');
 });

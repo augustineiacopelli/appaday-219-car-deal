@@ -676,18 +676,24 @@ var CORE = (function () {
     var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return Math.round(2 * R * Math.asin(Math.sqrt(x)));
   }
-  /* opts: { radius, center:{lat,lon}, places:{zip:{lat,lon}} } -> { used, excluded } with reason on each excluded comp */
+  /* 'Wichita, KS' -> 'wichita|ks' for a city lookup, '' if no two-letter state */
+  function cityKey(loc) { var m = /^\s*([A-Za-z .'-]+?)\s*,\s*([A-Za-z]{2})\b/.exec(String(loc || '')); return m ? m[1].toLowerCase().replace(/\s+/g, ' ') + '|' + m[2].toLowerCase() : ''; }
+  /* opts: { radius, center:{lat,lon}, places:{zip or cityKey:{lat,lon}} } -> { used, excluded } with reason on each excluded comp.
+     A comp counts only when its own location (ZIP or City, ST) is known, so distance is always measured, never taken on trust. */
   function screenComps(comps, opts) {
     opts = opts || {}; var radius = num(opts.radius) || 200, places = opts.places || {}, used = [], excluded = [], seen = {};
     (comps || []).forEach(function (c0) {
       var c = clone(c0), kind = listingLink(c.url);
-      var d = c.zip && places[c.zip] ? miles(opts.center, places[c.zip]) : null;
-      if (d != null) { c.distance = d; c.distanceFrom = 'zip'; } else if (c.distance != null) c.distanceFrom = 'reported';
+      var ck = cityKey(c.location), p = (c.zip && places[c.zip]) || (ck && places[ck]) || null, d = p ? miles(opts.center, p) : null;
+      if (c.reportedDistance == null && c.distance != null && !c.distanceFrom) c.reportedDistance = c.distance;
+      c.distance = d; c.distanceFrom = d != null ? (c.zip && places[c.zip] ? 'zip' : 'city') : '';
       var key = (c.vin || '') + '|' + (c.url || '').replace(/[?#].*$/, '').toLowerCase();
       if (!c.url) c.why = 'No direct listing link';
       else if (kind !== 'listing') c.why = 'Search or results page, not a single car';
       else if (seen[key]) c.why = 'Duplicate';
-      else if (c.distance != null && c.distance > radius) c.why = 'Outside ' + radius + ' mi (' + c.distance + ' mi)';
+      else if (!opts.center || opts.center.lat == null) c.why = 'Location of the car being evaluated is unknown';
+      else if (d == null) c.why = 'Location unknown';
+      else if (d > radius) c.why = 'Outside ' + radius + ' mi (' + d + ' mi)';
       if (c.why) excluded.push(c); else { seen[key] = 1; used.push(c); }
     });
     return { used: used, excluded: excluded };
@@ -721,7 +727,7 @@ var CORE = (function () {
     otd: otd, maxPriceForOtd: maxPriceForOtd, chosen: chosen, ledgerTotals: ledgerTotals, fair: fair, pricing: pricing, numbers: numbers, clampCounter: clampCounter,
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
-    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory, listingLink: listingLink, miles: miles, screenComps: screenComps, capConfidence: capConfidence,
+    firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory, listingLink: listingLink, cityKey: cityKey, miles: miles, screenComps: screenComps, capConfidence: capConfidence,
     cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
@@ -732,7 +738,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-19.1';
+var APP_VERSION = '2026-12-19.2';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -1124,13 +1130,13 @@ function tabListing(c) {
   if (M.noTools) h += '<div class="callout amber">Web search was not available for this key, so this range came from Claude\'s general knowledge only. Treat it as a rough guide and enter real values below.</div>';
   h += '<div class="row"><button class="btn primary" data-act="research"' + (busyR ? ' disabled' : '') + '>' + (busyR ? '<span class="spin"></span> Researching (about a minute)...' : ICON.spark + (M.researchedAt ? ' Re-research market' : ' Research market')) + '</button>' +
     '<span class="small muted">Uses up to ' + S.set.maxSearches + ' web searches ($0.01 each) plus tokens.</span></div>' +
-    '<div class="row" style="margin-top:.5rem;align-items:flex-end"><div style="max-width:11rem"><label class="lbl" for="mRadius">Comp radius (miles)</label><input type="number" id="mRadius" min="10" max="1000" inputmode="numeric" data-bind="market.radius" data-type="num" value="' + esc(M.radius != null ? M.radius : '') + '" placeholder="' + esc(S.set.radius || 200) + '"></div><span class="small muted">Measured from the car (ZIP ' + esc(carZip(c)) + '). Only direct links to single listings inside this radius count as comps.</span></div>';
+    '<div class="row" style="margin-top:.5rem;align-items:flex-end"><div style="max-width:11rem"><label class="lbl" for="mRadius">Comp radius (miles)</label><input type="number" id="mRadius" min="10" max="1000" inputmode="numeric" data-bind="market.radius" data-type="num" value="' + esc(M.radius != null ? M.radius : '') + '" placeholder="' + esc(S.set.radius || 200) + '"></div><span class="small muted">Measured from the car (ZIP ' + esc(carZip(c)) + '). Only direct links to single listings with a known location inside this radius count as comps. Changing it re-filters right away.</span></div>';
   if ((M.comps || []).length) {
     h += '<h3 style="margin-top:.8rem">Comparable listings</h3><div class="scrollx"><table class="t"><thead><tr><th>Listing</th><th class="n">Price</th><th class="n">Miles</th><th class="n">Distance</th></tr></thead><tbody>' +
-      M.comps.map(function (x) { return '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || 'Listing') + '</a>' : esc(x.title)) + (x.source ? ' <span class="tiny muted">' + esc(x.source) + '</span>' : '') + (x.location ? '<div class="tiny muted">' + esc(x.location) + '</div>' : '') + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + (x.miles != null ? commas(x.miles) : '') + '</td><td class="n">' + (x.distance != null ? x.distance + ' mi' + (x.distanceFrom === 'reported' ? '*' : '') : '?') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      (M.comps.some(function (x) { return x.distanceFrom !== 'zip'; }) ? '<p class="tiny muted" style="margin:.2rem 0">* distance as reported by the site; ? means no location was given.</p>' : '');
+      M.comps.map(function (x) { return '<tr><td>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || 'Listing') + '</a>' : esc(x.title)) + (x.source ? ' <span class="tiny muted">' + esc(x.source) + '</span>' : '') + (x.location ? '<div class="tiny muted">' + esc(x.location) + '</div>' : '') + '</td><td class="n">' + money(x.price) + '</td><td class="n">' + (x.miles != null ? commas(x.miles) : '') + '</td><td class="n">' + (x.distance != null ? x.distance + ' mi' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="tiny muted" style="margin:.2rem 0">Distances are measured from each listing\'s ZIP or city to the car.</p>';
   } else if (M.researchedAt) h += '<div class="callout amber" style="margin-top:.6rem">No comps with a direct listing link inside ' + (M.radius || compRadius(c)) + ' mi. Widen the radius or re-research.</div>';
-  if ((M.excludedComps || []).length) h += '<details style="margin-top:.4rem"><summary class="small"><b>Left out (' + M.excludedComps.length + ')</b> <span class="muted">search pages, missing links or too far</span></summary><ul class="small">' + M.excludedComps.map(function (x) { return '<li>' + esc(x.title || 'Listing') + (x.price != null ? ', ' + money(x.price) : '') + ' <span class="muted">(' + esc(x.why) + ')</span></li>'; }).join('') + '</ul></details>';
+  if ((M.excludedComps || []).length) h += '<details style="margin-top:.4rem"><summary class="small"><b>Left out (' + M.excludedComps.length + ')</b> <span class="muted">search pages, missing links, unknown location or too far</span></summary><ul class="small">' + M.excludedComps.map(function (x) { return '<li>' + esc(x.title || 'Listing') + (x.price != null ? ', ' + money(x.price) : '') + ' <span class="muted">(' + esc(x.why) + ')</span></li>'; }).join('') + '</ul></details>';
   function bookRow(name, b) {
     b = b || {}; if (b.tradeIn == null && b.privateParty == null && b.dealerRetail == null) return '';
     return '<tr><td>' + name + (b.where ? '<div class="tiny muted">' + esc(b.where) + '</div>' : '') + '</td><td class="n">' + money(b.tradeIn) + '</td><td class="n">' + money(b.privateParty) + '</td><td class="n">' + money(b.dealerRetail) + '</td></tr>';
@@ -1529,15 +1535,36 @@ async function zipPlace(zip) {
 }
 function compRadius(c) { return C.num(c.market && c.market.radius) || C.num(S.set.radius) || 200; }
 function carZip(c) { return c.listing.dealerZip || c.listing.buyerZip || (S.doc.profile && S.doc.profile.zip) || '67202'; }
+async function cityPlace(key) {
+  S.meta.cities = S.meta.cities || {};
+  if (S.meta.cities[key]) return S.meta.cities[key];
+  var parts = key.split('|');
+  try {
+    var r = await fetch('https://api.zippopotam.us/us/' + parts[1] + '/' + encodeURIComponent(parts[0]));
+    if (r.ok) { var j = await r.json(), p = j.places && j.places[0]; if (p) { var o = { lat: C.num(p.latitude), lon: C.num(p.longitude) }; S.meta.cities[key] = o; saveMeta(); return o; } }
+  } catch (e) { /* offline */ }
+  return null;
+}
 async function screenMarket(c, m) {
-  var center = await zipPlace(carZip(c)), places = {}, zips = [];
-  m.comps.forEach(function (x) { if (x.zip && zips.indexOf(x.zip) < 0) zips.push(x.zip); });
-  for (var i = 0; i < zips.length && i < 15; i++) { var p = await zipPlace(zips[i]); if (p && p.lat != null) places[zips[i]] = p; }
-  var r = C.screenComps(m.comps, { radius: compRadius(c), center: center, places: places });
-  m.comps = r.used; m.excludedComps = r.excluded; m.radius = compRadius(c); m.centerZip = carZip(c);
-  var capped = C.capConfidence(m.confidence, r.used.length);
-  if (capped !== m.confidence) { m.confidenceWhy = 'Only ' + plural(r.used.length, 'comp') + ' with a direct listing link within ' + m.radius + ' mi. ' + (m.confidenceWhy || ''); m.confidence = capped; }
+  var raw = m.rawComps || m.comps;
+  m.rawComps = raw;
+  var center = await zipPlace(carZip(c)), places = {}, keys = [];
+  raw.forEach(function (x) { if (x.zip) { if (keys.indexOf(x.zip) < 0) keys.push(x.zip); } else { var k = C.cityKey(x.location); if (k && keys.indexOf(k) < 0) keys.push(k); } });
+  for (var i = 0; i < keys.length && i < 20; i++) { var p = /^\d{5}$/.test(keys[i]) ? await zipPlace(keys[i]) : await cityPlace(keys[i]); if (p && p.lat != null) places[keys[i]] = p; }
+  var r = C.screenComps(raw, { radius: compRadius(c), center: center, places: places });
+  m.comps = r.used; m.excludedComps = r.excluded; m.radius = compRadius(c); m.centerZip = carZip(c); m.screenV = 2;
+  if (m.aiConfidence == null) { m.aiConfidence = m.confidence; m.aiConfidenceWhy = m.confidenceWhy || ''; }
+  var capped = C.capConfidence(m.aiConfidence, r.used.length);
+  m.confidence = capped; m.confidenceWhy = (capped !== m.aiConfidence ? 'Only ' + plural(r.used.length, 'comp') + ' with a direct link and a known location within ' + m.radius + ' mi. ' : '') + m.aiConfidenceWhy;
   return m;
+}
+function migrateComps() { live(S.doc.cars).forEach(function (c) { if (c.market && c.market.researchedAt && c.market.screenV !== 2) rescreen(c); }); }
+/* re-filter saved comps after a radius or location change, no new research */
+async function rescreen(c) {
+  var M = c.market; if (!M || !M.researchedAt) return;
+  if (!M.rawComps) M.rawComps = (M.comps || []).concat(M.excludedComps || []);
+  await screenMarket(c, M);
+  touchG(c, 'market'); changed();
 }
 function busy(key, on) { if (on) S.busy[key] = 1; else delete S.busy[key]; render(); }
 function fail(e) { toast(errText(e), e && e.noKey ? 6000 : 5000); }
@@ -1647,7 +1674,7 @@ async function runResearch(c) {
 }
 function applyMarket(c, m, res) {
   var M = c.market, man = M.manual || { fairLow: null, fairMid: null, fairHigh: null };
-  ['fairLow', 'fairMid', 'fairHigh', 'confidence', 'confidenceWhy', 'comps', 'excludedComps', 'centerZip', 'kbb', 'edmunds', 'notes', 'sources'].forEach(function (k) { M[k] = m[k]; });
+  ['fairLow', 'fairMid', 'fairHigh', 'confidence', 'confidenceWhy', 'comps', 'excludedComps', 'rawComps', 'screenV', 'aiConfidence', 'aiConfidenceWhy', 'centerZip', 'kbb', 'edmunds', 'notes', 'sources'].forEach(function (k) { M[k] = m[k]; });
   M.manual = man; M.researchedAt = now(); M.model = window.AppModels && window.AppModels.label ? window.AppModels.label(window.AppModels.tier ? window.AppModels.tier(res.model) : 'sonnet') : '';
   M.noTools = !!res.noTools;
   touchG(c, 'market');
@@ -1944,6 +1971,7 @@ function setBind(c, path, val) {
     o[parts[parts.length - 1]] = val; touchG(c, g);
     if (/^listing\.extracted\.(year|make|model|trim)$/.test(path) && c.autoTitle) { var t = C.carTitle(c.listing.extracted); if (t) { c.title = t; touchCar(c); } }
     if (path === 'listing.dealerZip' || path === 'listing.buyerZip' || path === 'otd.privateSale') zipTax(c);
+    if (path === 'market.radius' || path === 'listing.dealerZip' || path === 'listing.buyerZip') rescreen(c);
     if (path === 'listing.sellerType') { c.otd.privateSale = val === 'private'; touchG(c, 'otd'); zipTax(c); }
     if (path === 'otd.taxRate') { c.otd.taxRateSource = 'Entered by you'; }
   } else { c[g] = val; touchCar(c); }
@@ -2115,7 +2143,7 @@ function openSettings() {
   el.addEventListener('change', function (e) {
     var id = e.target.id;
     if (id === 'stTier') { S.set.tier = e.target.value; saveSet(); }
-    else if (id === 'stRadius') { S.set.radius = Math.max(10, Math.min(1000, +e.target.value || 200)); saveSet(); render(); }
+    else if (id === 'stRadius') { S.set.radius = Math.max(10, Math.min(1000, +e.target.value || 200)); saveSet(); live(S.doc.cars).forEach(function (x) { if (C.num(x.market && x.market.radius) == null) rescreen(x); }); render(); }
     else if (id === 'stSearch') { S.set.maxSearches = Math.max(1, Math.min(10, +e.target.value || 6)); saveSet(); }
     else if (id === 'stFetch') { S.set.maxFetches = Math.max(0, Math.min(8, +e.target.value || 0)); saveSet(); }
     else if (['stZip', 'stDoc', 'stTax', 'stReg', 'stTitle', 'pqL', 'pqA', 'pqT'].indexOf(id) >= 0) saveProfile();
@@ -2388,7 +2416,7 @@ var Sync = window.Sync = (function () {
 /* ---------- init ---------- */
 window.CarDeal = { S: S, C: C, render: render, go: go, version: APP_VERSION };
 $('#ver').textContent = 'Version ' + APP_VERSION;
-loadDoc().then(function () { route(); Sync.init(); }, function () { route(); Sync.init(); });
+loadDoc().then(function () { route(); Sync.init(); migrateComps(); }, function () { route(); Sync.init(); });
 })();
 </script>
 </body>
