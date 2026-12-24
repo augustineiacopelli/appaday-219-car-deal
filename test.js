@@ -243,4 +243,16 @@ t('screenComps drops search pages, missing links, duplicates and far comps', fun
   assert.strictEqual(C.capConfidence('High', 2), 'Low'); assert.strictEqual(C.capConfidence('High', 4), 'Medium'); assert.strictEqual(C.capConfidence('High', 7), 'High');
   assert.strictEqual(C.normalizeMarket({ comps: [{ title: 'x', price: 2, zip: 'Wichita KS 67207', vin: '7farw2h86me012345' }] }).comps[0].vin, '7FARW2H86ME012345');
 });
+/* ---------- handoff from Car Scout ---------- */
+function link(o) { return '#add=' + Buffer.from(JSON.stringify(o)).toString('base64url'); }
+t('handoff round trip keeps accents and facts', function () {
+  var h = C.parseHandoff('https://x/' + link({ v: 1, from: '230', vehicle: { year: 2020, make: 'Citro\u00ebn', model: 'C3', miles: 41000, vin: '7FARW2H86ME012345', owners: 1, accidents: 'none reported' }, askingPrice: 17500, sellerType: 'dealer', sellerName: 'Jos\u00e9 Motors', dealerZip: '67207', url: 'https://d.example/v/1?utm_source=x', notes: 'Score 4/5' }));
+  assert.strictEqual(h.ex.vehicle.make, 'Citro\u00ebn'); assert.strictEqual(h.ex.sellerName, 'Jos\u00e9 Motors'); assert.strictEqual(h.ex.askingPrice, 17500);
+  assert.strictEqual(h.url, 'https://d.example/v/1'); assert.strictEqual(h.notes, 'Score 4/5'); assert.strictEqual(h.ex.vehicle.vin, '7FARW2H86ME012345');
+});
+t('handoff refuses odd and hostile links', function () {
+  ['', '#car/abc', '#add=!!!!', '#add=' + Buffer.from('not json').toString('base64url'), link({ v: 2, vehicle: { make: 'a' } }), link({ v: 1 }), link({ v: 1, vehicle: {} })].forEach(function (x) { assert.strictEqual(C.parseHandoff(x), null, x); });
+  var h = C.parseHandoff(link({ v: 1, vehicle: { make: 'x'.repeat(500), model: { a: 1 }, options: ['q'] }, url: 'javascript:alert(1)', notes: 'n'.repeat(5000), __proto__: { z: 1 }, askingPrice: 'abc' }));
+  assert.strictEqual(h.ex.vehicle.make.length, 120); assert.strictEqual(h.ex.vehicle.model, ''); assert.strictEqual(h.url, ''); assert.strictEqual(h.notes.length, 4000); assert.strictEqual(h.ex.askingPrice, null);
+});
 console.log(passed + ' tests passed' + (process.exitCode ? ', with failures above' : ''));

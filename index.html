@@ -639,6 +639,24 @@ var CORE = (function () {
   function blockedHost(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(String(u || '')); if (!m) return ''; var h = m[1].toLowerCase(); for (var k in BLOCKED) if (h === k || h.slice(-k.length - 1) === '.' + k) return BLOCKED[k]; return ''; }
   function bareUrl(t) { var s = String(t || '').trim(); return /^https?:\/\/\S+$/i.test(s) ? s : ''; }
 
+  /* ---------- handoff from Car Scout (app 230): #add=<base64url of UTF-8 JSON> ---------- */
+  /* Anyone can make a link, so every field is rebuilt and capped, and the app asks before adding. */
+  function parseHandoff(hash) {
+    try {
+      var m = /#add=([A-Za-z0-9_-]{8,8000})/.exec(String(hash || ''));
+      if (!m) return null;
+      var B = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', s = m[1], bytes = '', n = 0, bits = 0;
+      for (var i = 0; i < s.length; i++) { n = ((n << 6) | B.indexOf(s.charAt(i))) & 0xffffff; bits += 6; if (bits >= 8) { bits -= 8; bytes += String.fromCharCode((n >> bits) & 255); } }
+      var o = JSON.parse(decodeURIComponent(escape(bytes)));
+      if (!o || o.v !== 1 || !o.vehicle || typeof o.vehicle !== 'object') return null;
+      var raw = o.vehicle, v = {};
+      ['year', 'make', 'model', 'trim', 'miles', 'vin', 'exteriorColor', 'drivetrain', 'engine', 'titleStatus', 'owners', 'accidents'].forEach(function (k) { var x = raw[k]; if (typeof x === 'string' || typeof x === 'number') v[k] = typeof x === 'string' ? x.slice(0, 120) : x; });
+      var ex = normalizeExtract({ vehicle: v, askingPrice: o.askingPrice, sellerType: o.sellerType, sellerName: o.sellerName, dealerZip: o.dealerZip, redFlags: Array.isArray(o.redFlags) ? o.redFlags.slice(0, 10) : [] }, {});
+      if (!ex.vehicle.make && !ex.vehicle.model) return null;
+      return { ex: ex, url: cleanUrl(typeof o.url === 'string' ? o.url : ''), notes: typeof o.notes === 'string' ? o.notes.slice(0, 4000) : '' };
+    } catch (e) { return null; }
+  }
+
   /* ---------- comp links and distance ---------- */
   var VIN_RE = /(^|[^A-Za-z0-9])[A-HJ-NPR-Z0-9]{17}([^A-Za-z0-9]|$)/i;
   var SITE_RULES = [
@@ -728,7 +746,7 @@ var CORE = (function () {
     loan: loan, compareLoans: compareLoans, tradeEquity: tradeEquity,
     emptyDoc: emptyDoc, merge: merge, mergeCar: mergeCar, stripLocal: stripLocal, stable: stable, clone: clone, carLatest: carLatest,
     firstJson: firstJson, normalizeExtract: normalizeExtract, normalizeMarket: normalizeMarket, normalizeFindings: normalizeFindings, normalizeFees: normalizeFees, normalizeCoach: normalizeCoach, normalizeHistory: normalizeHistory, listingLink: listingLink, cityKey: cityKey, miles: miles, screenComps: screenComps, capConfidence: capConfidence,
-    cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
+    parseHandoff: parseHandoff, cleanUrl: cleanUrl, bareUrl: bareUrl, blockedHost: blockedHost, CATS: CATS, category: category, validVin: validVin, preParse: preParse, carTitle: carTitle, csv: csv, shareText: shareText, otdRequest: otdRequest, confLabel: confLabel
   };
 })();
 /* CORE-END */
@@ -738,7 +756,7 @@ var CORE = (function () {
 'use strict';
 var C = CORE;
 var APP = '219';
-var APP_VERSION = '2026-12-19.2';
+var APP_VERSION = '2026-12-23.1';
 var LS_DOC = 'appaday-219-car-deal', LS_SET = 'appaday-219-car-deal.settings', LS_META = 'appaday-219-car-deal.meta';
 
 /* ---------- utils ---------- */
@@ -957,12 +975,38 @@ function go(uidv, tab) {
   var h = uidv ? '#car/' + uidv + '/' + (tab || 'overview') : '#';
   if (location.hash !== h) location.hash = h; else route();
 }
+/* A car sent over by Car Scout. Never added without a tap. */
+function offerHandoff(h) {
+  var v = h.ex.vehicle, title = C.carTitle(v) || 'This car';
+  var had = v.vin ? cars().filter(function (c) { return c.listing.extracted && c.listing.extracted.vin === v.vin; })[0] : null;
+  var body = '<p><b>' + esc(title) + '</b></p><p class="small">' + esc([v.miles ? commas(v.miles) + ' miles' : '', h.ex.askingPrice != null ? money(h.ex.askingPrice) : 'no asking price', h.ex.sellerName, v.vin].filter(Boolean).join(' | ')) + '</p>' +
+    '<p class="small muted">Sent from Car Scout. ' + (had ? 'This VIN is already in your garage.' : 'Nothing is added until you say so.') + '</p>';
+  var foot = had ? '<button class="btn primary" data-open>Open it</button>' + (h.ex.askingPrice != null ? '<button class="btn" data-price>Update asking price</button>' : '') : '<button class="btn primary" data-add>Add to Car Deal</button>';
+  var sh = openSheet('Car from Car Scout', body, foot + '<button class="btn" data-close>Not now</button>');
+  function done(c) { sh.close(); go(c.uid, 'listing'); }
+  var b;
+  if ((b = sh.el.querySelector('[data-add]'))) b.onclick = function () {
+    var c = newCar(); c.listing.url = h.url; c.listing.text = h.notes; S.doc.cars[c.uid] = c;
+    applyExtract(c, h.ex); done(c);
+  };
+  if ((b = sh.el.querySelector('[data-open]'))) b.onclick = function () { done(had); };
+  if ((b = sh.el.querySelector('[data-price]'))) b.onclick = function () { had.listing.askingPrice = h.ex.askingPrice; touchG(had, 'listing'); changed(true); done(had); toast('Asking price updated.'); };
+}
+function takeHandoff() {
+  var hash = location.hash || '';
+  if (hash.indexOf('#add=') !== 0) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  var h = C.parseHandoff(hash);
+  if (h) offerHandoff(h); else toast('That Car Scout link could not be read.');
+}
 function route() {
+  if (!S.loaded) return;
   var m = /^#car\/([^/]+)(?:\/(\w+))?/.exec(location.hash || '');
   if (m && S.doc.cars[m[1]]) { var changedCar = S.carUid !== m[1]; S.carUid = m[1]; S.tab = m[2] || 'overview'; if (changedCar) S.lotSel = {}; }
   else S.carUid = null;
   render();
   window.scrollTo(0, 0);
+  takeHandoff();
 }
 window.addEventListener('hashchange', route);
 
@@ -1573,8 +1617,14 @@ function fail(e) { toast(errText(e), e && e.noKey ? 6000 : 5000); }
 var EXTRACT_SCHEMA = '{"vehicle":{"year":number,"make":"","model":"","trim":"","miles":number,"vin":"","exteriorColor":"","drivetrain":"","engine":"","options":[""],"titleStatus":"clean|rebuilt|salvage|unknown","owners":number|null,"accidents":"none reported|text|unknown","serviceRecords":"","fieldConfidence":{"field":0.0}},"askingPrice":number|null,"sellerType":"dealer|private","sellerName":"","dealerZip":"5 digits or empty","redFlags":[""]}';
 async function runExtract(c) {
   var L = c.listing;
-  if (!L.url && C.bareUrl(L.text)) { L.url = C.bareUrl(L.text); L.text = ''; }
-  if (L.url) L.url = C.cleanUrl(L.url) || L.url;
+  if (!/#add=/.test(L.url + L.text) && !L.url && C.bareUrl(L.text)) { L.url = C.bareUrl(L.text); L.text = ''; }
+  if (L.url && !/#add=/.test(L.url)) L.url = C.cleanUrl(L.url) || L.url;
+  var linked = /#add=[A-Za-z0-9_-]+/.test(L.url + ' ' + L.text) && C.parseHandoff(/#add=[A-Za-z0-9_-]+/.exec(L.url + ' ' + L.text)[0]);
+  if (linked) {
+    L.url = linked.url; L.text = linked.notes; L.readFailed = false;
+    applyExtract(c, linked.ex); toast('Details filled in from Car Scout.');
+    return;
+  }
   var text = (L.text || '').trim();
   if (!text && !L.url && !live(c.photos).some(function (p) { return p.listingShot; })) { toast('Paste the listing text or add screenshots first.'); return; }
   var shots = live(c.photos).filter(function (p) { return p.listingShot && p.blobKey; }).sort(function (a, b) { return (a.takenAt || 0) - (b.takenAt || 0); }).slice(-6);
@@ -1937,6 +1987,8 @@ function openAddCar() {
     navigator.clipboard.readText().then(function (t) { if (!t) { toast('The clipboard is empty.'); return; } var ta = $('#acText', sh.el); ta.value = (ta.value ? ta.value + '\n' : '') + t; }, function () { toast('Paste was blocked. Long-press the box and choose Paste.'); });
   };
   async function create(ai) {
+    var link = /#add=[A-Za-z0-9_-]+/.exec($('#acUrl', sh.el).value + ' ' + $('#acText', sh.el).value), h = link && C.parseHandoff(link[0]);
+    if (h) { sh.close(); offerHandoff(h); return; }
     var c = newCar(); c.listing.url = $('#acUrl', sh.el).value.trim(); c.listing.text = $('#acText', sh.el).value;
     if (!c.listing.url && C.bareUrl(c.listing.text)) { c.listing.url = C.bareUrl(c.listing.text); c.listing.text = ''; }
     if (c.listing.url) c.listing.url = C.cleanUrl(c.listing.url) || c.listing.url;
@@ -2416,7 +2468,7 @@ var Sync = window.Sync = (function () {
 /* ---------- init ---------- */
 window.CarDeal = { S: S, C: C, render: render, go: go, version: APP_VERSION };
 $('#ver').textContent = 'Version ' + APP_VERSION;
-loadDoc().then(function () { route(); Sync.init(); migrateComps(); }, function () { route(); Sync.init(); });
+loadDoc().then(function () { S.loaded = true; route(); Sync.init(); migrateComps(); }, function () { S.loaded = true; route(); Sync.init(); });
 })();
 </script>
 </body>

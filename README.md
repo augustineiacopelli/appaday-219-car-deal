@@ -18,6 +18,10 @@ Built for a Wichita, Kansas purchase, and it works for any ZIP.
 8. **Check the OTD sheet.** Every line is editable. Compare it line by line with the dealer's buyer's order, work back from an OTD you want to the most you can offer, and copy a ready-made "send me the written out the door buyer's order" message.
 9. **Compare and finance.** Compare up to four cars side by side. The financing modal sets up to four loans side by side, with your pre-qual first, and shows the monthly payment, total interest, total paid and cost over cash.
 
+## From Car Scout
+
+[Car Scout](https://augustineiacopelli.github.io/appaday-230-car-scout/) can send a car here with a link. Car Deal shows the car and asks before adding it, and offers to update the asking price if the VIN is already in the garage. If you saved Car Deal to an iPhone Home Screen, the link may open in the browser, which keeps separate storage: use *Copy for Car Deal* in Car Scout and paste it into the listing box in the saved app.
+
 ## How the numbers are computed
 
 Claude supplies the inputs: market values, comps, findings, repair cost ranges and local fees. The browser does all the math, so every dollar on screen can be reproduced and is covered by tests.
